@@ -1500,10 +1500,14 @@ code {
   margin-bottom: 0;
 }
 
-.principles-list {
-  margin: 1.75rem 0 0;
-  padding-top: 1.5rem;
+.story-grid-secondary {
+  margin-top: clamp(2rem, 3.5vw, 2.75rem);
+  padding-top: clamp(2rem, 3.5vw, 2.75rem);
   border-top: 1px solid var(--border-warm);
+}
+
+.principles-list {
+  margin: 0;
   display: grid;
   gap: 1rem;
 }
@@ -1527,17 +1531,10 @@ code {
   gap: 0.4rem;
 }
 
-.story-media-stack {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.media-story-primary img {
-  aspect-ratio: 4 / 3;
-}
-
+.media-story-primary img,
 .media-story-secondary img {
-  aspect-ratio: 16 / 10;
+  height: auto;
+  aspect-ratio: 4 / 3;
 }
 
 .form-section-header {

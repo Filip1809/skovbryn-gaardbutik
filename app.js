@@ -443,12 +443,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.querySelectorAll('.faq-trigger').forEach(function (trigger) {
     trigger.addEventListener('click', function () {
-      var isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+      var item = trigger.closest('.faq-item');
       var panelId = trigger.getAttribute('aria-controls');
       var panel = panelId ? document.getElementById(panelId) : null;
-      if (!panel) return;
-      trigger.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-      panel.hidden = isExpanded;
+      if (!item || !panel) return;
+      var willOpen = !item.classList.contains('is-open');
+      item.classList.toggle('is-open', willOpen);
+      trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      panel.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
     });
   });
 
@@ -702,7 +704,7 @@ document.addEventListener('DOMContentLoaded', function () {
           var soldoutBadge = !item.inStock ? '<span class="badge badge-muted">Udsolgt i dag</span>' : '';
           var originHtml = item.origin
             ? '<button type="button" class="origin-toggle" aria-expanded="false" aria-controls="' + panelId + '">Om varen</button>' +
-              '<div class="origin-panel" id="' + panelId + '" hidden>' + escapeHtml(item.origin) + '</div>'
+              '<div class="origin-panel" id="' + panelId + '" aria-hidden="true"><div class="origin-panel-inner"><div class="origin-panel-text">' + escapeHtml(item.origin) + '</div></div></div>'
             : '';
 
           return (
@@ -756,9 +758,10 @@ document.addEventListener('DOMContentLoaded', function () {
       var panelId = btn.getAttribute('aria-controls');
       var panel = panelId ? document.getElementById(panelId) : null;
       if (!panel) return;
-      var expanded = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-      panel.hidden = expanded;
+      var willOpen = !panel.classList.contains('is-open');
+      panel.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      panel.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
     });
   }
 

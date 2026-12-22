@@ -1204,7 +1204,23 @@ code {
 }
 
 .origin-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin-top 0.26s ease;
+}
+
+.origin-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
   margin-top: 0.65rem;
+}
+
+.origin-panel-inner {
+  overflow: hidden;
+}
+
+.origin-panel-text {
   padding: 0.7rem 0.9rem;
   border-radius: var(--radius-sm);
   background-color: var(--surface-card);
@@ -1374,10 +1390,42 @@ code {
 }
 
 .faq-panel {
-  padding-bottom: 1.2rem;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
   color: var(--text-muted);
   font-size: 0.96rem;
   max-width: 68ch;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.faq-item.is-open .faq-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.faq-panel-inner {
+  overflow: hidden;
+}
+
+.faq-panel-inner p {
+  padding-bottom: 1.2rem;
+}
+
+.breakdown-panel:not([hidden]),
+.form-feedback:not([hidden]) {
+  animation: softFadeIn 0.22s ease;
+}
+
+@keyframes softFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .story-grid {
@@ -2285,5 +2333,15 @@ code {
     bottom: 0.9rem;
     padding: 0.55rem 0.88rem;
     font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

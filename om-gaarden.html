@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Om gården &amp; Naturpleje — Skovbryn Gårdbutik</title>
+  <meta name="description" content="Mød Søren og Line Møller på Skovbryn ved Skanderborg. Læs om vores 100 % græsfodrede Angus-kvæg, §3-naturpleje, statskontrolleret økologi og 18 dages krogmodning.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%234E6749'/%3E%3Cpath d='M7 25.5c3.5-3.2 7.2-4.8 11-4.8s7.5 1.6 11 4.8' fill='none' stroke='%23FAF8F3' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 20.5V10.5' fill='none' stroke='%23FAF8F3' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 17.5c-3.4-.3-5.8-2.5-6.2-5.6 3.2.2 5.6 2.2 6.2 5.6Z' fill='%23FAF8F3'/%3E%3Cpath d='M18 15c3.2-.4 5.5-2.4 5.8-5.3-3 .2-5.2 2-5.8 5.3Z' fill='%23E7EFE5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body id="top" data-page="om-gaarden">
+  <a class="skip-link" href="#indhold">Spring til indhold</a>
+
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar" id="announcement-bar" role="region" aria-label="Aktuel besked fra gården">
+    <div class="container announcement-inner">
+      <p class="announcement-text">
+        <span id="announcement-slaughter">Næste slagtning: 14. februar (åben for reservation)</span>
+        <span class="announcement-sep" aria-hidden="true">·</span>
+        <span id="announcement-hours">Selvbetjent gårdbutik åben alle dage kl. 07–18</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Sticky Light Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" id="header-logo" aria-label="Skovbryn Gårdbutik — gå til forsiden">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#E7EFE5"/>
+          <path d="M7.5 25.5c3.4-3 7-4.5 10.5-4.5s7.1 1.5 10.5 4.5" stroke="#4E6749" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M18 20.8V10.5" stroke="#4E6749" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M18 17.6c-3.4-.3-5.8-2.5-6.2-5.6 3.2.2 5.6 2.2 6.2 5.6Z" fill="#4E6749"/>
+          <path d="M18 14.8c3.2-.4 5.5-2.4 5.8-5.3-3 .2-5.2 2-5.8 5.3Z" fill="#6D8767"/>
+        </svg>
+        <span class="brand-wordmark">Skovbryn Gårdbutik</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Hovednavigation">
+        <a href="index.html" class="nav-link">Forside</a>
+        <a href="koedkasser.html" class="nav-link">Kødkasser</a>
+        <a href="gaardbutik.html" class="nav-link">Stalddørssalg</a>
+        <a href="om-gaarden.html" class="nav-link is-active" aria-current="page">Om gården</a>
+        <a href="koedkasser.html#reserver" class="btn btn-primary btn-sm nav-cta">Reservér / Slagteliste</a>
+      </nav>
+
+      <button type="button" class="menu-toggle" id="mobile-menu-open" aria-label="Åbn menu" aria-controls="mobile-drawer" aria-expanded="false">
+        <span class="menu-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="menu-toggle-label">Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="drawer-backdrop" id="mobile-drawer-backdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobilnavigation" aria-hidden="true">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="brand-logo drawer-brand-logo" aria-label="Skovbryn Gårdbutik — gå til forsiden">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#E7EFE5"/>
+          <path d="M7.5 25.5c3.4-3 7-4.5 10.5-4.5s7.1 1.5 10.5 4.5" stroke="#4E6749" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M18 20.8V10.5" stroke="#4E6749" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M18 17.6c-3.4-.3-5.8-2.5-6.2-5.6 3.2.2 5.6 2.2 6.2 5.6Z" fill="#4E6749"/>
+          <path d="M18 14.8c3.2-.4 5.5-2.4 5.8-5.3-3 .2-5.2 2-5.8 5.3Z" fill="#6D8767"/>
+        </svg>
+        <span class="brand-wordmark">Skovbryn Gårdbutik</span>
+      </a>
+      <button type="button" class="drawer-close" id="mobile-menu-close" aria-label="Luk menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-drawer-nav" aria-label="Sidenavigation på mobil">
+      <a href="index.html" class="drawer-link">Forside</a>
+      <a href="koedkasser.html" class="drawer-link">Kødkasser</a>
+      <a href="gaardbutik.html" class="drawer-link">Stalddørssalg</a>
+      <a href="om-gaarden.html" class="drawer-link is-active" aria-current="page">Om gården</a>
+      <a href="koedkasser.html#reserver" class="btn btn-primary btn-full drawer-cta">Reservér / Slagteliste</a>
+    </nav>
+
+    <div class="mobile-drawer-footer">
+      <p class="drawer-meta-title">Selvbetjent gårdbutik</p>
+      <p class="drawer-meta-text" id="drawer-opening-hours">Åben alle dage kl. 07–18</p>
+      <p class="drawer-meta-text">Skovbrynvej 14, 8660 Skanderborg</p>
+    </div>
+  </aside>
+
+  <main id="indhold">
+    <!-- Page Header -->
+    <section class="page-hero section-light" aria-labelledby="page-heading">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Brødkrumme">
+          <a href="index.html">Forside</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Om gården &amp; naturpleje</span>
+        </nav>
+        <h1 id="page-heading">Søren &amp; Line — <em>naturpleje i roligt tempo</em></h1>
+        <p class="page-hero-lead">
+          På slægtsgården ved Skanderborg opdrætter vi sort Aberdeen Angus på 100 % græs og urter, så dyrevelfærd, biodiversitet og god spisekvalitet går hånd i hånd.
+        </p>
+      </div>
+    </section>
+
+    <!-- Historien & Billeder -->
+    <section class="section section-sand" id="om-gaarden" aria-labelledby="om-gaarden-heading">
+      <div class="container">
+        <div class="story-grid">
+          <div class="story-content">
+            <p class="section-eyebrow">01 · Familien &amp; jorden</p>
+            <h2 id="om-gaarden-heading">Fra slægtsgård til lokal gårdbutik</h2>
+            <p>
+              På Skovbryn lige uden for Skanderborg har vi overtaget slægtsgården med et enkelt ønske: at lade dyrene vokse langsomt på det, de er skabt til at æde, og samtidig give plads til mere vild natur omkring os.
+            </p>
+            <p>
+              Vores lille besætning af sort Angus går ude hele året på §3-beskyttede enge og overdrev. Her fungerer køerne som levende naturplejere, der holder lysåbne arealer fri for tilgroning og giver bedre levevilkår for vilde urter, insekter og jordrugende fugle.
+            </p>
+            <p>
+              Gården drives som statskontrolleret økologisk landbrug, og dyrene får udelukkende græs, urter og eget wrap-hø om vinteren — aldrig soja, majs eller kraftfoder. Det tager lidt længere tid end konventionel produktion, men man smager forskellen i hver eneste udskæring.
+            </p>
+
+            <div class="oeko-trust-strip" aria-label="Certificering og dyrevelfærd">
+              <div class="oeko-mark-badge" aria-hidden="true">Ø</div>
+              <div>
+                <strong>Statskontrolleret økologisk landbrug (Demoversion)</strong>
+                <p>Underlagt årlig økologikontrol og Fødevarestyrelsens smiley-ordning · 100 % græsfodret naturpleje.</p>
+              </div>
+            </div>
+
+            <dl class="principles-list">
+              <div class="principle-item">
+                <dt>Naturpleje på §3-enge</dt>
+                <dd>Helårsafgræsning der styrker lokal biodiversitet og blomstrende enge.</dd>
+              </div>
+              <div class="principle-item">
+                <dt>100 % græsfodret</dt>
+                <dd>Uden soja og korn — kun græs, urter og hø fra egne marker.</dd>
+              </div>
+              <div class="principle-item">
+                <dt>Høj dyrevelfærd</dt>
+                <dd>Kalvene går hos deres mor på marken, og dyrene lever i rolig flok uden stress.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="story-media-stack">
+            <figure class="media-frame media-story-primary" data-fallback-label="Søren og Line på gårdspladsen">
+              <img
+                src="images/familien.jpg"
+                alt="Søren og Line Møller smilende på gårdspladsen ved Skovbryn Gårdbutik"
+                width="1000"
+                height="750"
+                decoding="async"
+                onerror="this.closest('.media-frame').classList.add('is-fallback'); this.style.display='none';"
+              >
+              <figcaption>Søren &amp; Line på gårdspladsen ved Skovbrynvej.</figcaption>
+            </figure>
+
+            <figure class="media-frame media-story-secondary" data-fallback-label="§3-beskyttede enge ved Skanderborg">
+              <img
+                src="images/natur.jpg"
+                alt="Åben dansk eng med vilde blomster, træhegn og skovbryn i morgensol ved Skanderborg"
+                width="1000"
+                height="667"
+                loading="lazy"
+                decoding="async"
+                onerror="this.closest('.media-frame').classList.add('is-fallback'); this.style.display='none';"
+              >
+              <figcaption>Vores §3-beskyttede græsningsenge op mod skovbrynet.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fra eng til krogmodning -->
+    <section class="section section-light" aria-labelledby="craft-heading">
+      <div class="container">
+        <div class="section-header-narrow">
+          <p class="section-eyebrow">02 · Håndværket bag kødet</p>
+          <h2 id="craft-heading">Fra eng til 18 dages krogmodning</h2>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-number" aria-hidden="true">01</span>
+            <h3>Rolig opvækst ude</h3>
+            <p>
+              Vores Angus-dyr vokser naturligt på græs uden at blive presset. Det giver fint marmoreret kød med dyb smag og god fedtsammensætning.
+            </p>
+          </li>
+          <li class="step-card">
+            <span class="step-number" aria-hidden="true">02</span>
+            <h3>Lokalt slagteri (&lt; 25 min.)</h3>
+            <p>
+              Vi kører selv dyrene i roligt tempo til et mindre, godkendt lokalt slagteri i nærområdet — ingen lange transporter eller samlepladser.
+            </p>
+          </li>
+          <li class="step-card">
+            <span class="step-number" aria-hidden="true">03</span>
+            <h3>18 dages modning på krog</h3>
+            <p>
+              Kødet hænger på ben i 18 dage ved kontrolleret temperatur, før slagteren finparterer og vakuumpakker hver eneste udskæring.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Afsluttende CTA -->
+    <section class="section section-sand section-compact" aria-labelledby="story-cta-heading">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <p class="section-eyebrow">Vil du smage forskellen?</p>
+            <h2 id="story-cta-heading">Kig forbi stalddøren eller reservér en kødkasse</h2>
+            <p class="body-muted">
+              Start evt. med et par krogmodnede entrecotes fra fryseren i gårdbutikken, eller reservér en 1/8 eller 1/4 Angus til næste slagtning.
+            </p>
+          </div>
+          <div class="cta-band-actions">
+            <a href="koedkasser.html" class="btn btn-primary">Se næste slagtning</a>
+            <a href="gaardbutik.html" class="btn btn-outline">Besøg stalddørssalget</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="footer-brand-link" aria-label="Skovbryn Gårdbutik — gå til forsiden">
+            <svg class="brand-mark" width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="rgba(250, 248, 243, 0.14)"/>
+              <path d="M7.5 25.5c3.4-3 7-4.5 10.5-4.5s7.1 1.5 10.5 4.5" stroke="#FAF8F3" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M18 20.8V10.5" stroke="#FAF8F3" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M18 17.6c-3.4-.3-5.8-2.5-6.2-5.6 3.2.2 5.6 2.2 6.2 5.6Z" fill="#FAF8F3"/>
+              <path d="M18 14.8c3.2-.4 5.5-2.4 5.8-5.3-3 .2-5.2 2-5.8 5.3Z" fill="#C9D1C5"/>
+            </svg>
+            <span class="footer-brand">Skovbryn Gårdbutik</span>
+          </a>
+          <p class="footer-text">
+            Familiedrevet økologisk gårdbutik med 100 % græsfodret Angus-oksekød og lokale gårdvarer ved Skanderborg.
+          </p>
+          <p class="footer-meta">
+            Skovbrynvej 14, 8660 Skanderborg<br>
+            CVR: 00000000 (Demoversion)
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h2 class="footer-heading">Åbningstider &amp; kontakt</h2>
+          <ul class="footer-list">
+            <li id="footer-opening-hours">Selvbetjening alle dage kl. 07–18</li>
+            <li>Tlf. <a href="tel:+4520123456">+45 20 12 34 56</a></li>
+            <li>Mail: <a href="mailto:hej@skovbryn-demo.dk">hej@skovbryn-demo.dk</a></li>
+            <li><a href="gaardbutik.html#find-vej">Find vej &amp; parkering</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h2 class="footer-heading">Sider &amp; kontrol</h2>
+          <ul class="footer-list">
+            <li><a href="index.html">Forside</a></li>
+            <li><a href="koedkasser.html">Kødkasser &amp; slagteliste</a></li>
+            <li><a href="gaardbutik.html">Stalddørssalg &amp; find vej</a></li>
+            <li><a href="om-gaarden.html">Om gården &amp; naturpleje</a></li>
+            <li>
+              <button type="button" class="footer-smiley-link" id="open-smiley-modal" aria-haspopup="dialog" aria-controls="smiley-modal">
+                Fødevarestyrelsens kontrolrapport (Smiley)
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copyright">&copy; 2026 Skovbryn Gårdbutik · Dansk demonstrationsside</p>
+        <button type="button" class="btn-demo-admin" id="open-demo-admin" data-demo-admin-trigger aria-haspopup="dialog" aria-controls="demo-admin-drawer">
+          Prøv ejer-panelet (Demo)
+        </button>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -92,6 +92,79 @@ document.addEventListener('DOMContentLoaded', function () {
   var currentState = loadState();
 
   /* ========================================================================
+     0. Inject Shared Demo Admin Drawer & Smiley Modal (Multi-page Support)
+     ======================================================================== */
+  function ensureSharedOverlays() {
+    if (!document.getElementById('demo-admin-drawer')) {
+      var adminWrapper = document.createElement('div');
+      adminWrapper.innerHTML =
+        '<div class="modal-backdrop" id="demo-admin-backdrop" hidden></div>' +
+        '<aside class="admin-drawer" id="demo-admin-drawer" role="dialog" aria-modal="true" aria-labelledby="demo-admin-title" aria-hidden="true" hidden>' +
+          '<div class="admin-drawer-header">' +
+            '<div>' +
+              '<p class="section-eyebrow admin-eyebrow">Live demo · gemmes på alle sider</p>' +
+              '<h2 id="demo-admin-title">Ejer-panel (Skovbryn)</h2>' +
+            '</div>' +
+            '<button type="button" class="drawer-close" id="close-demo-admin" aria-label="Luk ejer-panel">' +
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="admin-drawer-body">' +
+            '<p class="admin-intro">Prøv at opdatere næste slagtedato, åbningstider eller status på kødkasserne — ændringerne gemmes i din browser (<code>localStorage</code>) og slår igennem på alle 4 sider med det samme.</p>' +
+            '<form id="demo-admin-form" class="admin-form">' +
+              '<fieldset class="admin-fieldset">' +
+                '<legend>Næste slagtning &amp; åbningstider</legend>' +
+                '<div class="form-field"><label for="admin-slaughter-date">Næste slagtedato</label><input type="text" id="admin-slaughter-date" name="slaughterDate" value="14. februar"></div>' +
+                '<div class="form-field"><label for="admin-slaughter-status">Slagtestatus</label><select id="admin-slaughter-status" name="slaughterStatus"><option value="Åben for reservation">Åben for reservation</option><option value="Få kasser tilbage">Få kasser tilbage</option><option value="Udsolgt — skriv på slagtelisten">Udsolgt — skriv på slagtelisten</option></select></div>' +
+                '<div class="form-field"><label for="admin-pickup-window">Afhentningsvindue</label><input type="text" id="admin-pickup-window" name="pickupWindow" value="4.–6. marts"></div>' +
+                '<div class="form-field"><label for="admin-opening-hours">Åbningstider i gårdbutikken</label><input type="text" id="admin-opening-hours" name="openingHours" value="alle dage kl. 07–18"></div>' +
+              '</fieldset>' +
+              '<fieldset class="admin-fieldset">' +
+                '<legend>Kødkasser (pris &amp; status)</legend>' +
+                '<div class="admin-product-row"><p class="admin-product-label">1/8 Græsfodret Angus</p><div class="admin-product-inputs"><input type="text" id="admin-price-ottendedel" aria-label="Pris for 1/8 Græsfodret Angus" value="145 kr./kg"><select id="admin-status-ottendedel" aria-label="Status for 1/8 Græsfodret Angus"><option value="few">Få tilbage</option><option value="available">Kan bestilles</option><option value="soldout">Udsolgt</option></select></div></div>' +
+                '<div class="admin-product-row"><p class="admin-product-label">1/4 Græsfodret Angus</p><div class="admin-product-inputs"><input type="text" id="admin-price-kvart" aria-label="Pris for 1/4 Græsfodret Angus" value="138 kr./kg"><select id="admin-status-kvart" aria-label="Status for 1/4 Græsfodret Angus"><option value="available">Kan bestilles</option><option value="few">Få tilbage</option><option value="soldout">Udsolgt</option></select></div></div>' +
+                '<div class="admin-product-row"><p class="admin-product-label">Grill- &amp; Bøfpakke (10 kg)</p><div class="admin-product-inputs"><input type="text" id="admin-price-grill" aria-label="Pris for Grill- og Bøfpakke" value="1.695 kr."><select id="admin-status-grill" aria-label="Status for Grill- og Bøfpakke"><option value="soldout">Udsolgt</option><option value="few">Få tilbage</option><option value="available">Kan bestilles</option></select></div></div>' +
+              '</fieldset>' +
+              '<div class="admin-status-msg" id="admin-status-msg" aria-live="polite" hidden></div>' +
+              '<div class="admin-actions"><button type="submit" class="btn btn-primary btn-full">Gem &amp; opdatér siden</button><button type="button" class="btn btn-outline btn-full" id="reset-demo-admin">Nulstil til standard</button></div>' +
+            '</form>' +
+          '</div>' +
+        '</aside>';
+      while (adminWrapper.firstChild) {
+        document.body.appendChild(adminWrapper.firstChild);
+      }
+    }
+
+    if (!document.getElementById('smiley-modal')) {
+      var smileyWrapper = document.createElement('div');
+      smileyWrapper.innerHTML =
+        '<div class="modal-backdrop" id="smiley-modal-backdrop" hidden></div>' +
+        '<div class="info-modal" id="smiley-modal" role="dialog" aria-modal="true" aria-labelledby="smiley-modal-title" hidden>' +
+          '<div class="info-modal-header">' +
+            '<h2 id="smiley-modal-title">Fødevarestyrelsens kontrolrapport</h2>' +
+            '<button type="button" class="drawer-close" id="close-smiley-modal" aria-label="Luk kontrolrapport">' +
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="info-modal-body">' +
+            '<div class="smiley-badge-box">' +
+              '<svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#E7EFE5" stroke="#4E6749" stroke-width="2.5"/><circle cx="17" cy="19" r="2.3" fill="#4E6749"/><circle cx="31" cy="19" r="2.3" fill="#4E6749"/><path d="M15.5 27.5c2.2 3.8 5.2 5.5 8.5 5.5s6.3-1.7 8.5-5.5" stroke="#4E6749" stroke-width="2.5" stroke-linecap="round"/></svg>' +
+              '<div><p class="smiley-title">Skovbryn Gårdbutik · Demoversion</p><p class="smiley-meta">Skovbrynvej 14, 8660 Skanderborg · CVR 00000000</p></div>' +
+            '</div>' +
+            '<p>På en rigtig dansk gårdbutiks hjemmeside er det lovpligtigt at linke direkte til virksomhedens offentlige kontrolrapport på <strong>findsmiley.dk</strong>.</p>' +
+            '<p class="body-muted">Da Skovbryn Gårdbutik er en fiktiv demonstrationsside, vises denne oversigt i stedet for et eksternt kontrolrapport-ID. Ved idriftsættelse indsættes gårdens officielle <code>findsmiley.dk</code>-link her.</p>' +
+            '<div class="info-modal-footer"><a href="https://www.findsmiley.dk/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Besøg findsmiley.dk &rarr;</a><button type="button" class="btn btn-primary btn-sm" id="close-smiley-modal-btn">Forstået</button></div>' +
+          '</div>' +
+        '</div>';
+      while (smileyWrapper.firstChild) {
+        document.body.appendChild(smileyWrapper.firstChild);
+      }
+    }
+  }
+
+  ensureSharedOverlays();
+
+  /* ========================================================================
      1. Mobile Navigation Drawer & Logo Scroll-to-Top
      ======================================================================== */
   var openMenuBtn = document.getElementById('mobile-menu-open');
@@ -277,11 +350,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // 1-click "Reservér kasse" buttons on meat box cards
+  // 1-click "Reservér kasse" buttons on meat box cards (same page or cross-page from Forside)
   document.querySelectorAll('[data-reserve-product]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (btn.disabled) return;
       var productId = btn.getAttribute('data-reserve-product');
+      var reserverSection = document.getElementById('reserver');
+
+      if (!reserverSection) {
+        window.location.href = 'koedkasser.html?product=' + encodeURIComponent(productId || '') + '#reserver';
+        return;
+      }
+
       setFormMode('reservation');
 
       if (productSelect && productId) {
@@ -295,10 +375,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
 
-      var reserverSection = document.getElementById('reserver');
-      if (reserverSection) {
-        reserverSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      reserverSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
       var nameField = document.getElementById('customer-name');
       if (nameField) {
         window.setTimeout(function () { nameField.focus({ preventScroll: true }); }, 450);
@@ -683,4 +760,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Initial DOM sync
   applyStateToDOM(currentState);
+
+  // Apply URL query parameters on koedkasser.html (?product=... or ?tab=slagteliste)
+  if (reservationForm && window.URLSearchParams) {
+    var params = new window.URLSearchParams(window.location.search);
+    var requestedTab = params.get('tab');
+    var requestedProduct = params.get('product');
+
+    if (requestedTab === 'slagteliste') {
+      setFormMode('slagteliste');
+    } else if (requestedProduct && productSelect) {
+      setFormMode('reservation');
+      var matchingOpt = productSelect.querySelector('option[value="' + requestedProduct + '"]');
+      if (matchingOpt && !matchingOpt.disabled) {
+        productSelect.value = requestedProduct;
+        productSelect.classList.add('is-highlighted');
+        window.setTimeout(function () {
+          productSelect.classList.remove('is-highlighted');
+        }, 1600);
+      }
+    }
+  }
 });

@@ -1,3 +1,13 @@
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+  animation-timing-function: ease;
+}
+
 :root {
   --bg-main: #FAF8F3;
   --bg-sand: #F1EDE4;
@@ -403,7 +413,7 @@ code {
   font-weight: 600;
 }
 
-.nav-link.is-active::after {
+.nav-link::after {
   content: '';
   position: absolute;
   left: 0;
@@ -412,6 +422,14 @@ code {
   height: 2px;
   border-radius: 2px;
   background-color: var(--green-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
 }
 
 .menu-toggle {
@@ -1413,14 +1431,17 @@ code {
 }
 
 .breakdown-panel:not([hidden]),
-.form-feedback:not([hidden]) {
-  animation: softFadeIn 0.22s ease;
+.form-feedback:not([hidden]),
+.admin-drawer-body > [role="tabpanel"]:not([hidden]),
+.form-mode-banner:not([hidden]),
+.form-field.is-tab-reveal {
+  animation: softFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes softFadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -1552,7 +1573,7 @@ code {
   color: var(--text-muted);
   cursor: pointer;
   border-bottom: 2px solid transparent;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.22s ease;
 }
 
 .form-tab:hover {
@@ -1936,7 +1957,7 @@ code {
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.22s ease;
 }
 
 .admin-shop-add {

@@ -503,9 +503,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (slagtelisteIntro) slagtelisteIntro.hidden = !isSlagteliste;
-    if (slaughterSelectGroup) slaughterSelectGroup.hidden = isSlagteliste;
-    if (productSelectGroup) productSelectGroup.hidden = isSlagteliste;
-    if (slagtelistePrefGroup) slagtelistePrefGroup.hidden = !isSlagteliste;
+    if (slaughterSelectGroup) {
+      slaughterSelectGroup.hidden = isSlagteliste;
+      slaughterSelectGroup.classList.toggle('is-tab-reveal', !isSlagteliste);
+    }
+    if (productSelectGroup) {
+      productSelectGroup.hidden = isSlagteliste;
+      productSelectGroup.classList.toggle('is-tab-reveal', !isSlagteliste);
+    }
+    if (slagtelistePrefGroup) {
+      slagtelistePrefGroup.hidden = !isSlagteliste;
+      slagtelistePrefGroup.classList.toggle('is-tab-reveal', isSlagteliste);
+    }
     if (phoneInput) phoneInput.required = !isSlagteliste;
     if (phoneOptionalTag) phoneOptionalTag.hidden = !isSlagteliste;
 

@@ -106,6 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
       name: 'Mette Lindholm',
       phone: '28 41 19 04',
       email: 'mette.lindholm@eksempel.dk',
+      slaughter: '14. februar (afhentning 4.–6. marts)',
       product: '1/8 Græsfodret Angus, ca. 20–24 kg, 145 kr./kg',
       notes: 'Meget gerne et par kraftben med, hvis der er tilovers.',
       status: 'pending',
@@ -117,6 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
       name: 'Henrik Vestergaard',
       phone: '40 88 12 31',
       email: 'henrik.v@eksempel.dk',
+      slaughter: 'Kommende hold (slagteliste)',
       product: '1/4 Græsfodret Angus',
       notes: 'Vil gerne på listen til forårsholdet i maj.',
       status: 'confirmed',
@@ -456,6 +458,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var slagtelisteIntro = document.getElementById('slagteliste-intro');
   var phoneInput = document.getElementById('customer-phone');
   var phoneOptionalTag = document.getElementById('phone-optional-tag');
+  var slaughterSelectGroup = document.getElementById('slaughter-select-group');
+  var slaughterSelect = document.getElementById('slaughter-select');
   var productSelectGroup = document.getElementById('product-select-group');
   var productSelect = document.getElementById('product-select');
   var slagtelistePrefGroup = document.getElementById('slagteliste-pref-group');
@@ -465,16 +469,21 @@ document.addEventListener('DOMContentLoaded', function () {
   var formError = document.getElementById('form-error');
   var formFeedback = document.getElementById('form-feedback');
 
-  function ensureValidProductSelection() {
-    if (!productSelect || !productSelect.options.length) return;
-    var currentOpt = productSelect.options[productSelect.selectedIndex];
+  function ensureValidOption(selectEl) {
+    if (!selectEl || !selectEl.options.length) return;
+    var currentOpt = selectEl.options[selectEl.selectedIndex];
     if (currentOpt && !currentOpt.disabled) return;
-    for (var i = 0; i < productSelect.options.length; i++) {
-      if (!productSelect.options[i].disabled) {
-        productSelect.selectedIndex = i;
+    for (var i = 0; i < selectEl.options.length; i++) {
+      if (!selectEl.options[i].disabled) {
+        selectEl.selectedIndex = i;
         return;
       }
     }
+  }
+
+  function ensureValidProductSelection() {
+    ensureValidOption(productSelect);
+    ensureValidOption(slaughterSelect);
   }
 
   function setFormMode(mode) {
@@ -492,6 +501,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (slagtelisteIntro) slagtelisteIntro.hidden = !isSlagteliste;
+    if (slaughterSelectGroup) slaughterSelectGroup.hidden = isSlagteliste;
     if (productSelectGroup) productSelectGroup.hidden = isSlagteliste;
     if (slagtelistePrefGroup) slagtelistePrefGroup.hidden = !isSlagteliste;
     if (phoneInput) phoneInput.required = !isSlagteliste;
@@ -574,6 +584,16 @@ document.addEventListener('DOMContentLoaded', function () {
         errors.push('Indtast venligst en gyldig e-mailadresse.');
       }
 
+      var selectedSlaughterLabel = '';
+      if (mode === 'reservation' && slaughterSelect) {
+        var chosenSlaughter = slaughterSelect.options[slaughterSelect.selectedIndex];
+        if (!chosenSlaughter || chosenSlaughter.disabled) {
+          errors.push('Den valgte slagtning er udsolgt. Vælg en anden dato eller skriv dig på slagtelisten.');
+        } else {
+          selectedSlaughterLabel = chosenSlaughter.textContent;
+        }
+      }
+
       var selectedProductLabel = '';
       if (mode === 'reservation' && productSelect) {
         var chosenOpt = productSelect.options[productSelect.selectedIndex];
@@ -605,6 +625,7 @@ document.addEventListener('DOMContentLoaded', function () {
         name: nameVal,
         phone: phoneVal,
         email: emailVal,
+        slaughter: mode === 'slagteliste' ? 'Kommende hold (slagteliste)' : selectedSlaughterLabel,
         product: mode === 'slagteliste' ? interestVal : selectedProductLabel,
         notes: notesVal,
         status: 'pending',
@@ -631,8 +652,9 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
           formFeedback.innerHTML =
             '<h3>Tak for din reservation, ' + escapeHtml(nameVal) + '</h3>' +
-            '<p>Vi har noteret din reservation til slagtningen <strong>' + escapeHtml(currentState.slaughterDate) + '</strong> med forventet afhentning ' + escapeHtml(currentState.pickupWindow) + '. Du betaler først ved afhentning, og vi bekræfter på SMS eller mail inden for 24 timer.</p>' +
+            '<p>Vi har noteret din reservation til slagtningen <strong>' + escapeHtml(selectedSlaughterLabel) + '</strong>. Du betaler først ved afhentning, og vi bekræfter på SMS eller mail inden for 24 timer.</p>' +
             '<ul class="form-feedback-list">' +
+            '<li>Slagtning: ' + escapeHtml(selectedSlaughterLabel) + '</li>' +
             '<li>Valgt kasse: ' + escapeHtml(selectedProductLabel) + '</li>' +
             '<li>Telefon: ' + escapeHtml(phoneVal) + '</li>' +
             '<li>E-mail: ' + escapeHtml(emailVal) + '</li>' +
@@ -810,6 +832,14 @@ document.addEventListener('DOMContentLoaded', function () {
     if (calStatus1) {
       calStatus1.textContent = state.slaughterStatus;
       calStatus1.className = 'badge ' + badgeClass;
+    }
+
+    if (slaughterSelect) {
+      var currentSlaughterOpt = slaughterSelect.querySelector('option[value="current"]');
+      if (currentSlaughterOpt) {
+        currentSlaughterOpt.disabled = isSlaughterSoldout;
+        currentSlaughterOpt.textContent = state.slaughterDate + ' (afhentning ' + state.pickupWindow + ')' + (isSlaughterSoldout ? ' (Udsolgt)' : '');
+      }
     }
 
     Object.keys(state.products).forEach(function (id) {
@@ -1107,6 +1137,10 @@ document.addEventListener('DOMContentLoaded', function () {
         ? '<span class="badge badge-green">Bekræftet</span>'
         : '<span class="badge badge-ochre">Afventer</span>';
 
+      var slaughterLine = item.slaughter
+        ? '<div class="inbox-meta">Slagtning: <strong>' + escapeHtml(item.slaughter) + '</strong></div>'
+        : '';
+
       return (
         '<li class="inbox-card' + (isConfirmed ? '' : ' is-new') + '" data-inbox-id="' + escapeHtml(item.id) + '">' +
           '<div class="inbox-card-top">' +
@@ -1114,6 +1148,7 @@ document.addEventListener('DOMContentLoaded', function () {
             badgeHtml +
           '</div>' +
           '<div class="inbox-meta">' + escapeHtml(typeLabel) + ', ' + escapeHtml(item.createdAt) + '</div>' +
+          slaughterLine +
           '<div class="inbox-meta"><strong>' + escapeHtml(item.product) + '</strong></div>' +
           '<div class="inbox-meta">' + escapeHtml(item.email) + (item.phone ? ', tlf. ' + escapeHtml(item.phone) : '') + '</div>' +
           (item.notes ? '<div class="inbox-note">' + escapeHtml(item.notes) + '</div>' : '') +

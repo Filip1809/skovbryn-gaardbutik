@@ -117,10 +117,13 @@
     <section class="hero section-light" aria-labelledby="hero-heading">
       <div class="container hero-grid">
         <div class="hero-content">
-          <p class="eyebrow-pill">Økologisk &amp; 100 % græsfodret · Skanderborg</p>
-          <h1 id="hero-heading">Krogmodnet oksekød direkte fra vores egne marker</h1>
+          <p class="eyebrow-pill">
+            <span class="oeko-dot" aria-hidden="true">Ø</span>
+            <span>Statskontrolleret økologisk &amp; 100 % græsfodret · Skanderborg</span>
+          </p>
+          <h1 id="hero-heading">Krogmodnet oksekød direkte fra <em>vores egne marker</em></h1>
           <p class="hero-lead">
-            Vores Angus-kvæg græsser frit på frodige enge omkring Skanderborg året rundt. Når vi slagter, har dyrene kun kort transport til et lokalt slagteri, og kødet krogmodner i 18 dage for mørhed og dyb, naturlig smag.
+            Vores Angus-kvæg græsser frit på frodige §3-enge omkring Skanderborg året rundt. Dyrene har kun kort transport til et mindre, godkendt lokalt slagteri, og kødet krogmodner i 18 dage for mørhed og dyb, naturlig smag.
           </p>
           <div class="hero-actions">
             <a href="#koedkasser" class="btn btn-primary">Se næste slagtning</a>
@@ -129,7 +132,7 @@
           <p class="hero-trust">
             <span>18 dages krogmodning</span>
             <span class="dot" aria-hidden="true">·</span>
-            <span id="hero-hours-note">Selvbetjening 07–18</span>
+            <span id="hero-hours-note">Selvbetjening alle dage kl. 07–18</span>
             <span class="dot" aria-hidden="true">·</span>
             <span>MobilePay ved afhentning</span>
           </p>
@@ -146,6 +149,11 @@
               onerror="this.closest('.media-frame').classList.add('is-fallback'); this.style.display='none';"
             >
           </figure>
+          <a href="#koedkasser" class="hero-season-card" aria-label="Gå til næste slagtning og kødkasser">
+            <span class="hero-season-eyebrow">Aktuelt slagtehold</span>
+            <strong class="hero-season-date" id="hero-slaughter-date">14. februar</strong>
+            <span class="hero-season-meta" id="hero-slaughter-spots">2 af 8 kasser tilbage · Afregnes pr. pakket kg</span>
+          </a>
         </div>
       </div>
     </section>
@@ -155,7 +163,7 @@
       <div class="container">
         <div class="slaughter-intro-grid">
           <div class="slaughter-intro-copy">
-            <p class="section-eyebrow">Direkte fra slagtning</p>
+            <p class="section-eyebrow">01 · Direkte fra slagtning</p>
             <h2 id="koedkasser-heading">Næste slagtning &amp; kødkasser</h2>
 
             <div class="slaughter-banner" id="next-slaughter-banner" data-slaughter-date="14. februar">
@@ -167,10 +175,19 @@
               <p class="slaughter-banner-pickup" id="pickup-window">
                 Forventet afhentning på gården: 4.–6. marts efter 18 dages krogmodning.
               </p>
+              <div class="capacity-meter" aria-label="Pladser tilbage på næste slagtehold">
+                <div class="capacity-meta">
+                  <span id="capacity-label">5 af 8 kasser reserveret</span>
+                  <strong id="capacity-remaining">3 kasser tilbage</strong>
+                </div>
+                <div class="capacity-track" role="progressbar" id="capacity-progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="5">
+                  <div class="capacity-fill" id="capacity-fill" style="width: 62.5%;"></div>
+                </div>
+              </div>
             </div>
 
             <p class="body-muted">
-              Vi slagter i små, rolige hold, så alt kød udnyttes med respekt for dyret. Fersk, krogmodnet oksekød kan kun afhentes i 2–3 dage lige efter opskæring — derfor reserverer du din kasse på forhånd og betaler først ved afhentning ud fra den præcise slagtevægt.
+              Vi slagter i små, rolige hold, så hele dyret udnyttes med respekt. Fersk, krogmodnet oksekød kan kun afhentes i 2–3 dage lige efter opskæring — derfor reserverer du din kasse på forhånd og betaler først ved afhentning <strong>ud fra færdig, pakket vægt (udbenet kød)</strong>.
             </p>
 
             <!-- Compact 3-row Slaughter Calendar -->
@@ -239,7 +256,7 @@
               </p>
             </div>
             <p class="product-desc">
-              Finparteret blanding med ca. 40 % hakket oksekød og 60 % bøffer, stege og simrekød. Fylder ca. 1,5–2 fryseskuffer.
+              Finparteret blanding med ca. 40 % hakket oksekød og 60 % bøffer, stege og simrekød. Afregnes efter færdig pakkevægt (udbenet). Fylder ca. 1,5–2 fryseskuffer.
             </p>
             <div class="product-card-footer">
               <button
@@ -271,7 +288,7 @@
               </p>
             </div>
             <p class="product-desc">
-              Til den store familie eller deling med naboen. Vakuumpakket og tydeligt mærket. Fylder ca. 3–4 fryseskuffer.
+              Til den store familie eller deling med naboen. Vakuumpakket og tydeligt mærket. Afregnes efter færdig pakkevægt (udbenet). Fylder ca. 3–4 fryseskuffer.
             </p>
             <div class="product-card-footer">
               <button
@@ -483,10 +500,10 @@
           </div>
 
           <div class="shop-content">
-            <p class="section-eyebrow">Selvbetjent gårdbutik</p>
+            <p class="section-eyebrow">02 · Selvbetjent gårdbutik</p>
             <h2 id="staldduerssalg-heading">Altid i stalddørssalget</h2>
             <p class="body-muted">
-              Mellem slagtningerne har vi altid fyldte frysere med udvalgte udskæringer fra gården samt friske sæsonvarer fra os selv og gode naboer i området.
+              Mellem slagtningerne har vi fyldte frysere med både hverdagsudskæringer og udvalgte bøffer og stege på frost — oplagt hvis du vil smage kødet, før du reserverer en hel kødkasse.
             </p>
 
             <ul class="price-list" id="farm-shop-prices">
@@ -496,6 +513,20 @@
                   <span class="price-item-note">100 % økologisk Angus, 8–12 % fedt</span>
                 </div>
                 <strong class="price-item-value">68 kr.</strong>
+              </li>
+              <li class="price-item" data-shop-item="entrecote">
+                <div>
+                  <span class="price-item-name">Entrecote / ribeye på frost (2 stk., ca. 500 g)</span>
+                  <span class="price-item-note">Krogmodnet 18 dage — god smagsprøve før en hel kasse</span>
+                </div>
+                <strong class="price-item-value">145 kr.</strong>
+              </li>
+              <li class="price-item" data-shop-item="culotte">
+                <div>
+                  <span class="price-item-name">Okseculotte på frost (ca. 1,1–1,3 kg)</span>
+                  <span class="price-item-note">Velmarmoreret græsfodret steg til ovn eller grill</span>
+                </div>
+                <strong class="price-item-value">225 kr./kg</strong>
               </li>
               <li class="price-item" data-shop-item="grillpoelser">
                 <div>
@@ -545,7 +576,7 @@
     <section class="section section-light" id="saadan-handler-du" aria-labelledby="saadan-heading">
       <div class="container">
         <div class="section-header-narrow">
-          <p class="section-eyebrow">Enkelt og gennemskueligt</p>
+          <p class="section-eyebrow">03 · Enkelt og gennemskueligt</p>
           <h2 id="saadan-heading">Sådan foregår handelen</h2>
           <p class="body-muted">
             Når man handler direkte med en lille gård, skal det være ligetil. Ingen kontooprettelse og ingen forudbetaling på nettet.
@@ -616,7 +647,7 @@
               </h4>
               <div class="faq-panel" id="faq-panel-betaling-vaegt" hidden>
                 <p>
-                  Fordi hvert dyr er forskelligt, kender vi først den helt nøjagtige vægt, når slagteren har parteret kødet. Vi sender dig vægt og endelig pris på SMS eller mail inden afhentning, og du betaler med MobilePay på gården.
+                  Du betaler kun for den <strong>færdige, pakkede vægt (udbenet kød)</strong> — ikke for slagtevægt med ben og afpuds. Når slagteren har parteret og pakket din kasse, sender vi dig den nøjagtige vægt og endelige pris på SMS eller mail inden afhentning, og du betaler med MobilePay på gården.
                 </p>
               </div>
             </article>
@@ -668,7 +699,7 @@
       <div class="container">
         <div class="story-grid">
           <div class="story-content">
-            <p class="section-eyebrow">Om gården</p>
+            <p class="section-eyebrow">04 · Om gården</p>
             <h2 id="om-gaarden-heading">Søren &amp; Line Møller — naturpleje i roligt tempo</h2>
             <p>
               På Skovbryn lige uden for Skanderborg har vi overtaget slægtsgården med et enkelt ønske: at lade dyrene vokse langsomt på det, de er skabt til at æde, og samtidig give plads til mere vild natur omkring os.
@@ -677,8 +708,16 @@
               Vores lille besætning af sort Angus går ude hele året på §3-beskyttede enge og overdrev. Her fungerer køerne som levende naturplejere, der holder lysåbne arealer fri for tilgroning og giver bedre levevilkår for vilde urter, insekter og jordrugende fugle.
             </p>
             <p>
-              Dyrene får udelukkende græs, urter og eget wrap-hø om vinteren — aldrig soja, majs eller kraftfoder. Det giver roligere vækst, høj dyrevelfærd og et smagfuldt, naturligt marmoreret stykke kød.
+              Gården drives som statskontrolleret økologisk landbrug, og dyrene får udelukkende græs, urter og eget wrap-hø om vinteren — aldrig soja, majs eller kraftfoder. Slagtningen foregår på et mindre, godkendt lokalt slagteri med under 25 minutters transport.
             </p>
+
+            <div class="oeko-trust-strip" aria-label="Certificering og dyrevelfærd">
+              <div class="oeko-mark-badge" aria-hidden="true">Ø</div>
+              <div>
+                <strong>Statskontrolleret økologisk landbrug (Demoversion)</strong>
+                <p>Underlagt årlig økologikontrol og Fødevarestyrelsens smiley-ordning · 100 % græsfodret naturpleje.</p>
+              </div>
+            </div>
 
             <dl class="principles-list">
               <div class="principle-item">
@@ -731,7 +770,7 @@
     <section class="section section-light" id="reserver" aria-labelledby="reserver-heading">
       <div class="container">
         <div class="form-section-header">
-          <p class="section-eyebrow">Uforpligtende reservation</p>
+          <p class="section-eyebrow">05 · Uforpligtende reservation</p>
           <h2 id="reserver-heading">Forudbestilling &amp; slagteliste</h2>
           <p class="body-muted">
             Vælg om du vil reservere en kasse fra næste slagtning, eller blot få besked på mail næste gang vi åbner for bestilling.

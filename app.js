@@ -419,24 +419,54 @@ document.addEventListener('DOMContentLoaded', function () {
     if (drawerHours) drawerHours.textContent = 'Åben ' + state.openingHours;
     if (footerHours) footerHours.textContent = 'Selvbetjening ' + state.openingHours;
 
-    // Slaughter banner & Calendar row 1
+    // Slaughter banner, Hero season card, Capacity meter & Calendar row 1
     var slaughterDateEl = document.getElementById('slaughter-date');
     var slaughterStatusEl = document.getElementById('slaughter-status');
     var pickupWindowEl = document.getElementById('pickup-window');
     var calDate1 = document.getElementById('calendar-date-1');
     var calPickup1 = document.getElementById('calendar-pickup-1');
     var calStatus1 = document.getElementById('calendar-status-1');
+    var heroSlaughterDate = document.getElementById('hero-slaughter-date');
+    var heroSlaughterSpots = document.getElementById('hero-slaughter-spots');
+    var capacityLabel = document.getElementById('capacity-label');
+    var capacityRemaining = document.getElementById('capacity-remaining');
+    var capacityBar = document.getElementById('capacity-progressbar');
+    var capacityFill = document.getElementById('capacity-fill');
+
+    var isSlaughterSoldout = state.slaughterStatus.indexOf('Udsolgt') !== -1;
+    var isSlaughterFew = state.slaughterStatus.indexOf('Få') !== -1;
+    var reservedCount = isSlaughterSoldout ? 8 : (isSlaughterFew ? 6 : 5);
+    var remainingCount = 8 - reservedCount;
+    var fillPercent = (reservedCount / 8) * 100;
 
     if (slaughterDateEl) slaughterDateEl.textContent = state.slaughterDate;
+    if (heroSlaughterDate) heroSlaughterDate.textContent = state.slaughterDate;
+    if (heroSlaughterSpots) {
+      heroSlaughterSpots.textContent = isSlaughterSoldout
+        ? 'Holdet er fyldt · Skriv dig på slagtelisten'
+        : remainingCount + ' af 8 kasser tilbage · Afregnes pr. pakket kg';
+    }
+    if (capacityLabel) capacityLabel.textContent = reservedCount + ' af 8 kasser reserveret';
+    if (capacityRemaining) {
+      capacityRemaining.textContent = isSlaughterSoldout
+        ? 'Holdet er fyldt'
+        : remainingCount + ' kasser tilbage';
+    }
+    if (capacityBar) capacityBar.setAttribute('aria-valuenow', String(reservedCount));
+    if (capacityFill) {
+      capacityFill.style.width = fillPercent + '%';
+      capacityFill.className = 'capacity-fill' + (isSlaughterSoldout ? ' is-full' : (isSlaughterFew ? ' is-few' : ''));
+    }
+
     if (pickupWindowEl) {
       pickupWindowEl.textContent = 'Forventet afhentning på gården: ' + state.pickupWindow + ' efter 18 dages krogmodning.';
     }
     if (slaughterStatusEl) {
       slaughterStatusEl.textContent = state.slaughterStatus;
       slaughterStatusEl.className = 'badge ' + (
-        state.slaughterStatus.indexOf('Udsolgt') !== -1
+        isSlaughterSoldout
           ? 'badge-muted'
-          : state.slaughterStatus.indexOf('Få') !== -1
+          : isSlaughterFew
             ? 'badge-ochre'
             : 'badge-green'
       );
@@ -447,9 +477,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (calStatus1) {
       calStatus1.textContent = state.slaughterStatus;
       calStatus1.className = 'badge ' + (
-        state.slaughterStatus.indexOf('Udsolgt') !== -1
+        isSlaughterSoldout
           ? 'badge-muted'
-          : state.slaughterStatus.indexOf('Få') !== -1
+          : isSlaughterFew
             ? 'badge-ochre'
             : 'badge-green'
       );

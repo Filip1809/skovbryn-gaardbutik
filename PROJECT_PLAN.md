@@ -1,45 +1,35 @@
-# Skovbryn Gårdbutik — 3-Phase Project Plan
+# Skovbryn Gårdbutik, Projektplan
 
-A realistic Danish showcase website for **Skovbryn Gårdbutik** (Skanderborg, run by Søren & Line Møller) — a family-run organic farm shop and direct grass-fed Angus beef producer. Built with plain HTML, CSS, and minimal vanilla JS (no frameworks, no build step), ready for GitHub Pages.
+En realistisk dansk demonstrationsside for **Skovbryn Gårdbutik** (Skanderborg, drevet af Søren og Line Møller), en familiedrevet økologisk gårdbutik med direkte salg af 100 % græsfodret Angus. Bygget med ren HTML, CSS og vanilla JavaScript uden frameworks eller build-step, klar til GitHub Pages.
 
-## Business Model Context
-- No heavy webshop or online card checkout: beef boxes are priced by actual slaughter weight.
-- Customers reserve beef boxes for upcoming slaughters or join the slaughter list, and pay via MobilePay on pickup.
-- Everyday self-service farm shop (*stalddørssalg*) open daily 07–18 with MobilePay.
+## Forretningsmodel
+- Ingen tung webshop eller online kortbetaling på kødkasser, da prisen afregnes efter den færdige, udbenede vægt i poser efter 18 dages krogmodning.
+- Kunder reserverer kødkasser eller skriver sig på slagtelisten og betaler med MobilePay ved afhentning.
+- Selvbetjent stalddørssalg åbent alle dage kl. 07–18 med frostvarer, friske æg, lokal honning og sæsongrønt.
 
----
+## Gennemførte faser
 
-## 3-Phase Roadmap
+### Fase 1: Visuelt design, struktur og dansk indhold
+- Initialiseret Git-repository på `main`, `.gitignore` og projektplan.
+- Genereret og web-optimeret 5 lokale nordiske gård- og produktfotos i `images/` med CSS/JS-fallbacks.
+- Bygget et lyst, roligt nordisk designsystem i `styles.css` med Fraunces og Plus Jakarta Sans.
 
-### Phase 1 — Visual Design, Structure & Danish Copy (Current)
-- Initialize Git repository (`main` branch), `.gitignore`, and `PROJECT_PLAN.md`.
-- Add 5 local Nordic farm and product photos under `images/` with CSS/JS fallbacks.
-- Build responsive, light Nordic layout in `index.html` and `styles.css` with authentic Danish copy.
-- Add semantic IDs and `data-*` attributes on the announcement bar, opening hours, 3 meat boxes, FAQ items, reservation form, and demo admin button so Phase 2 hooks in cleanly.
-- Minimal inline/vanilla JS only for opening/closing the mobile navigation drawer.
+### Fase 2: Interaktivitet i `app.js`
+- 1-klik reservation af kødkasser med forudvalg og smooth scroll til `#reserver` (samt URL-parametre fra forsiden).
+- Dobbeltfane til forudbestilling og slagteliste med validering og tydelig dansk bekræftelse uden sidegenindlæsning.
+- Tilgængelig FAQ-accordion, udskæringsoversigt (1/8 vs. 1/4 Angus), Smiley-modal og mobil-drawer.
+- Ejer-panel (Demo) gemt lokalt i browseren (`localStorage`) med 3 faner: Indstillinger, Stalddørssalg og Indbakke.
 
-### Phase 2 — Vanilla JS Interactivity (`app.js`)
-- 1-click meat box reservation pre-filling the reservation form and scrolling smoothly to `#reserver`.
-- Dual-tab **Reservér kødkasse / Skriv på slagtelisten** form with validation and realistic Danish confirmation states.
-- Interactive FAQ accordion with accessible `aria-expanded` toggles.
-- Open **Demo Admin Panel** (`#open-demo-admin`) backed by `localStorage` so visitors can live-edit slaughter dates, opening hours, product prices, and availability statuses.
+### Fase 3: 4-siders arkitektur, oprindelse, sprogrensning og klargøring
+- Opdelt i 4 fokuserede sider: `index.html`, `koedkasser.html`, `gaardbutik.html` og `om-gaarden.html`.
+- Tilføjet redigering af sæsonvarer i Stalddørssalg (tilføj, redigér, skift lagerstatus og slet) synkroniseret mellem `gaardbutik.html` og `index.html`.
+- Tilføjet afsnittet "Hvor kommer varerne fra?" på `gaardbutik.html` og uddybet dyrevelfærd på `om-gaarden.html`.
+- Gennemført sprogrensning, mobil- og tilgængelighedstjek samt Open Graph-metadata.
 
-### Phase 3 — Polish, Mobile Audit & Deployment
-- Final Danish copy and accessibility polish.
-- Mobile & tablet responsive audit across viewports.
-- Final commit, push to GitHub, and publish via GitHub Pages.
-
----
-
-## Git & Conventional Commits Workflow
-
-Use `main` as the default branch and small Conventional Commits per milestone:
-
-- **Phase 1:**
-  - `chore: initialize project structure and 3-phase roadmap`
-  - `assets: add local Nordic farm and product images`
-  - `feat(phase-1): build responsive Nordic farm shop layout and Danish copy`
-- **Phase 2:**
-  - `feat(phase-2): add interactive reservation form, FAQ accordion, and demo admin panel`
-- **Phase 3:**
-  - `chore(phase-3): polish copy, mobile audit, and prepare GitHub Pages deployment`
+## Git-konvention (Conventional Commits)
+- `chore:` opsætning, dokumentation og vedligeholdelse
+- `assets:` lokale billeder og mediefiler
+- `feat:` nye sider og funktioner
+- `fix:` fejlrettelser i flow og UI
+- `perf:` billedoptimering og hastighedsforbedringer
+- `refactor:` sprogrensning og kodeoprydning

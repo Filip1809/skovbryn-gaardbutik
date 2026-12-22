@@ -1,8 +1,11 @@
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
-  var STORAGE_KEY = 'skovbryn_demo_state_v1';
+  var STORAGE_KEY = 'skovbryn_demo_state_v2';
+  var LEGACY_STORAGE_KEY = 'skovbryn_demo_state_v1';
   var INBOX_STORAGE_KEY = 'skovbryn_demo_inbox_v1';
+
+  var SHOP_CATEGORIES = ['Frost & kød', 'Æg & honning', 'Grønt & sæson'];
 
   var DEFAULT_STATE = {
     slaughterDate: '14. februar',
@@ -28,7 +31,72 @@ document.addEventListener('DOMContentLoaded', function () {
         price: '1.695 kr.',
         status: 'soldout'
       }
-    }
+    },
+    shopItems: [
+      {
+        id: 'hakket-oksekoed',
+        name: 'Hakket oksekød på frost (500 g)',
+        price: '68 kr.',
+        category: 'Frost & kød',
+        note: '100 % økologisk Angus, 8–12 % fedt',
+        origin: 'Fra vores egne græsfodrede Angus på §3-engene ved Skanderborg. Krogmodnet i 18 dage før hakning og vakuumpakning.',
+        inStock: true
+      },
+      {
+        id: 'entrecote',
+        name: 'Entrecote / ribeye på frost (2 stk., ca. 500 g)',
+        price: '145 kr.',
+        category: 'Frost & kød',
+        note: 'Krogmodnet i 18 dage. God som smagsprøve før en hel kasse.',
+        origin: 'Skåret af slagteren fra vores egne økologiske Angus efter 18 dages modning på krog.',
+        inStock: true
+      },
+      {
+        id: 'culotte',
+        name: 'Okseculotte på frost (ca. 1,1–1,3 kg)',
+        price: '225 kr./kg',
+        category: 'Frost & kød',
+        note: 'Marmoreret græsfodret steg til ovn eller grill',
+        origin: 'Fra vores helårsafgræssende Angus-besætning, slagtet under 25 minutter fra gården og krogmodnet i 18 dage.',
+        inStock: true
+      },
+      {
+        id: 'grillpoelser',
+        name: 'Hjemmelavede grillpølser (4 stk.)',
+        price: '75 kr.',
+        category: 'Frost & kød',
+        note: 'Rørt med timian og sort peber, på frost',
+        origin: 'Lavet af vores eget økologiske oksekød og krydret hos den lokale slagter uden kunstige tilsætningsstoffer.',
+        inStock: true
+      },
+      {
+        id: 'kraftben',
+        name: 'Kraftben til suppe (1 kg)',
+        price: '45 kr.',
+        category: 'Frost & kød',
+        note: 'Marv- og kraftben til fond og simreretter',
+        origin: 'Fra vores egne slagtninger, så hele dyret bliver brugt i køkkenet.',
+        inStock: true
+      },
+      {
+        id: 'friske-aeg',
+        name: 'Friske æg fra mobile hønsehuse (10 stk.)',
+        price: '38 kr.',
+        category: 'Æg & honning',
+        note: 'Hentes ind hver morgen fra græsmarken',
+        origin: 'Lagt af høns i mobile huse på græsmarken, som flyttes jævnligt til frisk kløver. Økologisk foder og naturligt dagslys.',
+        inStock: true
+      },
+      {
+        id: 'sommerhonning',
+        name: 'Lokal sommerhonning (450 g)',
+        price: '65 kr.',
+        category: 'Æg & honning',
+        note: 'Koldslynget honning fra bier ved engene',
+        origin: 'Fra bistader langs vores egne kløverenge og blomsterstriber, passet sammen med biavler Mikkel Madsen, ca. 4 km herfra.',
+        inStock: true
+      }
+    ]
   };
 
   var DEFAULT_INBOX = [
@@ -70,6 +138,23 @@ document.addEventListener('DOMContentLoaded', function () {
     return JSON.parse(JSON.stringify(DEFAULT_INBOX));
   }
 
+  function sanitizeShopItem(item, index) {
+    if (!item || typeof item !== 'object') return null;
+    var name = String(item.name || '').trim();
+    var price = String(item.price || '').trim();
+    if (!name || !price) return null;
+    var cat = SHOP_CATEGORIES.indexOf(item.category) !== -1 ? item.category : SHOP_CATEGORIES[0];
+    return {
+      id: String(item.id || ('vare-' + index)),
+      name: name,
+      price: price,
+      category: cat,
+      note: String(item.note || '').trim(),
+      origin: String(item.origin || '').trim(),
+      inStock: item.inStock !== false
+    };
+  }
+
   function loadState() {
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
@@ -89,6 +174,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           }
         });
+      }
+      if (Array.isArray(parsed.shopItems)) {
+        merged.shopItems = parsed.shopItems
+          .map(sanitizeShopItem)
+          .filter(function (entry) { return entry !== null; });
       }
       return merged;
     } catch (err) {
@@ -126,6 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function clearStorage() {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
       window.localStorage.removeItem(INBOX_STORAGE_KEY);
     } catch (err) {
       // Ignore storage errors in restricted browsing modes
@@ -140,8 +231,15 @@ document.addEventListener('DOMContentLoaded', function () {
       .replace(/"/g, '&quot;');
   }
 
+  function buildCategoryOptions(selected) {
+    return SHOP_CATEGORIES.map(function (cat) {
+      return '<option value="' + escapeHtml(cat) + '"' + (cat === selected ? ' selected' : '') + '>' + escapeHtml(cat) + '</option>';
+    }).join('');
+  }
+
   var currentState = loadState();
   var currentInbox = loadInbox();
+  var editingShopItemId = null;
 
   // Inject shared overlays once so all 4 pages stay in sync without duplicating markup
   function ensureSharedOverlays() {
@@ -171,11 +269,12 @@ document.addEventListener('DOMContentLoaded', function () {
           '</div>' +
           '<div class="admin-tabs" role="tablist" aria-label="Ejer-panel sektioner">' +
             '<button type="button" class="admin-tab is-active" id="admin-tab-settings" role="tab" aria-selected="true" aria-controls="admin-panel-settings" data-admin-tab="settings">Indstillinger</button>' +
+            '<button type="button" class="admin-tab" id="admin-tab-shop" role="tab" aria-selected="false" aria-controls="admin-panel-shop" data-admin-tab="shop">Stalddørssalg</button>' +
             '<button type="button" class="admin-tab" id="admin-tab-inbox" role="tab" aria-selected="false" aria-controls="admin-panel-inbox" data-admin-tab="inbox">Indbakke <span class="admin-tab-count" id="admin-inbox-count">2</span></button>' +
           '</div>' +
           '<div class="admin-drawer-body">' +
             '<div id="admin-panel-settings" role="tabpanel" aria-labelledby="admin-tab-settings">' +
-              '<p class="admin-intro">Her kan du prøve at rette slagtedato, åbningstider og priser. Ændringerne gemmes lokalt i din browser og slår igennem på alle fire sider.</p>' +
+              '<p class="admin-intro">Her kan du prøve at rette slagtedato, åbningstider og priser eller tilføje sæsonvarer under fanen Stalddørssalg. Ændringerne gemmes kun på din egen enhed og slår igennem på alle fire sider.</p>' +
               '<form id="demo-admin-form" class="admin-form">' +
                 '<fieldset class="admin-fieldset">' +
                   '<legend>Næste slagtning og åbningstider</legend>' +
@@ -193,6 +292,27 @@ document.addEventListener('DOMContentLoaded', function () {
                 '<div class="admin-status-msg" id="admin-status-msg" aria-live="polite" hidden></div>' +
                 '<div class="admin-actions"><button type="submit" class="btn btn-primary btn-full">Gem ændringer</button><button type="button" class="btn btn-outline btn-full" id="reset-demo-admin">Nulstil til standard</button></div>' +
               '</form>' +
+            '</div>' +
+            '<div id="admin-panel-shop" role="tabpanel" aria-labelledby="admin-tab-shop" hidden>' +
+              '<p class="admin-intro">Tilføj sæsonvarer, ret priser eller meld en vare udsolgt i dag. Ændringer vises med det samme i stalddørssalget og på forsiden.</p>' +
+              '<div class="admin-shop-add">' +
+                '<button type="button" class="btn btn-primary btn-sm btn-full" id="toggle-add-shop-item" aria-expanded="false" aria-controls="add-shop-item-form">+ Tilføj vare</button>' +
+                '<form class="admin-shop-form" id="add-shop-item-form" hidden>' +
+                  '<div class="form-field"><label for="new-shop-name">Navn</label><input type="text" id="new-shop-name" placeholder="Nye kartofler (2 kg)" required></div>' +
+                  '<div class="admin-shop-form-grid">' +
+                    '<div class="form-field"><label for="new-shop-price">Pris</label><input type="text" id="new-shop-price" placeholder="35 kr." required></div>' +
+                    '<div class="form-field"><label for="new-shop-category">Kategori</label><select id="new-shop-category">' + buildCategoryOptions('Grønt & sæson') + '</select></div>' +
+                  '</div>' +
+                  '<div class="form-field"><label for="new-shop-note">Kort beskrivelse</label><input type="text" id="new-shop-note" placeholder="Friskopgravede fra egen mark"></div>' +
+                  '<div class="form-field"><label for="new-shop-origin">Oprindelse / sådan produceres den <span class="label-optional">(valgfri)</span></label><textarea id="new-shop-origin" placeholder="Dyrket uden sprøjtemidler på vores egen mindre mark ved Skovbryn."></textarea></div>' +
+                  '<div class="inbox-actions">' +
+                    '<button type="submit" class="btn btn-primary btn-sm">Gem ny vare</button>' +
+                    '<button type="button" class="btn btn-outline btn-sm" id="cancel-add-shop-item">Annuller</button>' +
+                  '</div>' +
+                '</form>' +
+              '</div>' +
+              '<div class="admin-status-msg" id="admin-shop-msg" aria-live="polite" hidden></div>' +
+              '<ul class="admin-shop-list" id="admin-shop-list"></ul>' +
             '</div>' +
             '<div id="admin-panel-inbox" role="tabpanel" aria-labelledby="admin-tab-inbox" hidden>' +
               '<p class="admin-intro">Her lander reservationer og slagteliste-tilmeldinger fra formularen på siden <strong>Kødkasser</strong>.</p>' +
@@ -239,14 +359,20 @@ document.addEventListener('DOMContentLoaded', function () {
   var mobileDrawer = document.getElementById('mobile-drawer');
   var mobileBackdrop = document.getElementById('mobile-drawer-backdrop');
 
+  if (mobileDrawer && mobileDrawer.hidden) {
+    mobileDrawer.inert = true;
+  }
+
   function openMobileDrawer() {
     if (!mobileDrawer || !mobileBackdrop || !openMenuBtn) return;
-    mobileDrawer.classList.add('is-open');
-    mobileDrawer.setAttribute('aria-hidden', 'false');
+    mobileDrawer.hidden = false;
+    mobileDrawer.inert = false;
     mobileBackdrop.hidden = false;
     window.requestAnimationFrame(function () {
+      mobileDrawer.classList.add('is-open');
       mobileBackdrop.classList.add('is-visible');
     });
+    mobileDrawer.setAttribute('aria-hidden', 'false');
     openMenuBtn.setAttribute('aria-expanded', 'true');
     document.body.classList.add('menu-open');
     if (closeMenuBtn) closeMenuBtn.focus();
@@ -257,11 +383,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!mobileDrawer.classList.contains('is-open')) return;
     mobileDrawer.classList.remove('is-open');
     mobileDrawer.setAttribute('aria-hidden', 'true');
+    mobileDrawer.inert = true;
     mobileBackdrop.classList.remove('is-visible');
     openMenuBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('menu-open');
     window.setTimeout(function () {
       if (!mobileDrawer.classList.contains('is-open')) {
+        mobileDrawer.hidden = true;
         mobileBackdrop.hidden = true;
       }
     }, 260);
@@ -336,6 +464,18 @@ document.addEventListener('DOMContentLoaded', function () {
   var reassuranceText = document.getElementById('form-reassurance');
   var formError = document.getElementById('form-error');
   var formFeedback = document.getElementById('form-feedback');
+
+  function ensureValidProductSelection() {
+    if (!productSelect || !productSelect.options.length) return;
+    var currentOpt = productSelect.options[productSelect.selectedIndex];
+    if (currentOpt && !currentOpt.disabled) return;
+    for (var i = 0; i < productSelect.options.length; i++) {
+      if (!productSelect.options[i].disabled) {
+        productSelect.selectedIndex = i;
+        return;
+      }
+    }
+  }
 
   function setFormMode(mode) {
     if (!reservationForm) return;
@@ -505,6 +645,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         reservationForm.reset();
+        ensureValidProductSelection();
         setFormMode(mode);
         formFeedback.hidden = false;
 
@@ -523,6 +664,79 @@ document.addEventListener('DOMContentLoaded', function () {
           });
         }
       }
+    });
+  }
+
+  var farmShopList = document.getElementById('farm-shop-prices');
+  var homeShopList = document.getElementById('home-shop-prices');
+
+  function renderShopLists(items) {
+    if (farmShopList) {
+      if (!items.length) {
+        farmShopList.innerHTML = '<li class="price-item"><span class="price-item-note">Ingen varer oprettet i stalddørssalget lige nu.</span></li>';
+      } else {
+        farmShopList.innerHTML = items.map(function (item) {
+          var panelId = 'origin-panel-' + item.id.replace(/[^a-zA-Z0-9_-]/g, '');
+          var soldoutBadge = !item.inStock ? '<span class="badge badge-muted">Udsolgt i dag</span>' : '';
+          var originHtml = item.origin
+            ? '<button type="button" class="origin-toggle" aria-expanded="false" aria-controls="' + panelId + '">Om varen</button>' +
+              '<div class="origin-panel" id="' + panelId + '" hidden>' + escapeHtml(item.origin) + '</div>'
+            : '';
+
+          return (
+            '<li class="price-item' + (!item.inStock ? ' is-soldout' : '') + '" data-shop-item="' + escapeHtml(item.id) + '">' +
+              '<div class="price-item-main">' +
+                '<div class="price-item-info">' +
+                  '<div class="price-item-header">' +
+                    '<span class="price-item-name">' + escapeHtml(item.name) + '</span>' +
+                    soldoutBadge +
+                  '</div>' +
+                  (item.note ? '<span class="price-item-note">' + escapeHtml(item.note) + '</span>' : '') +
+                '</div>' +
+                '<strong class="price-item-value">' + escapeHtml(item.price) + '</strong>' +
+              '</div>' +
+              originHtml +
+            '</li>'
+          );
+        }).join('');
+      }
+    }
+
+    if (homeShopList) {
+      var inStock = items.filter(function (item) { return item.inStock; });
+      var outOfStock = items.filter(function (item) { return !item.inStock; });
+      var featured = inStock.concat(outOfStock).slice(0, 3);
+
+      homeShopList.innerHTML = featured.map(function (item) {
+        var soldoutBadge = !item.inStock ? '<span class="badge badge-muted">Udsolgt i dag</span>' : '';
+        return (
+          '<li class="price-item' + (!item.inStock ? ' is-soldout' : '') + '" data-shop-item="' + escapeHtml(item.id) + '">' +
+            '<div class="price-item-main">' +
+              '<div class="price-item-info">' +
+                '<div class="price-item-header">' +
+                  '<span class="price-item-name">' + escapeHtml(item.name) + '</span>' +
+                  soldoutBadge +
+                '</div>' +
+                (item.note ? '<span class="price-item-note">' + escapeHtml(item.note) + '</span>' : '') +
+              '</div>' +
+              '<strong class="price-item-value">' + escapeHtml(item.price) + '</strong>' +
+            '</div>' +
+          '</li>'
+        );
+      }).join('');
+    }
+  }
+
+  if (farmShopList) {
+    farmShopList.addEventListener('click', function (event) {
+      var btn = event.target.closest('.origin-toggle');
+      if (!btn) return;
+      var panelId = btn.getAttribute('aria-controls');
+      var panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      panel.hidden = expanded;
     });
   }
 
@@ -598,11 +812,9 @@ document.addEventListener('DOMContentLoaded', function () {
       calStatus1.className = 'badge ' + badgeClass;
     }
 
-    var firstAvailableId = null;
     Object.keys(state.products).forEach(function (id) {
       var prod = state.products[id];
       var meta = STATUS_META[prod.status] || STATUS_META.available;
-      if (!meta.soldout && !firstAvailableId) firstAvailableId = id;
 
       var card = document.querySelector('[data-product-id="' + id + '"]');
       if (card) {
@@ -636,9 +848,8 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    if (productSelect && productSelect.options[productSelect.selectedIndex] && productSelect.options[productSelect.selectedIndex].disabled && firstAvailableId) {
-      productSelect.value = firstAvailableId;
-    }
+    ensureValidProductSelection();
+    renderShopLists(state.shopItems);
   }
 
   function populateAdminForm(state) {
@@ -667,22 +878,33 @@ document.addEventListener('DOMContentLoaded', function () {
   var adminForm = document.getElementById('demo-admin-form');
   var resetAdminBtn = document.getElementById('reset-demo-admin');
   var adminStatusMsg = document.getElementById('admin-status-msg');
+  var adminShopMsg = document.getElementById('admin-shop-msg');
   var adminTabs = document.querySelectorAll('[data-admin-tab]');
-  var adminPanelSettings = document.getElementById('admin-panel-settings');
-  var adminPanelInbox = document.getElementById('admin-panel-inbox');
+  var adminPanels = {
+    settings: document.getElementById('admin-panel-settings'),
+    shop: document.getElementById('admin-panel-shop'),
+    inbox: document.getElementById('admin-panel-inbox')
+  };
+  var adminShopList = document.getElementById('admin-shop-list');
+  var toggleAddShopBtn = document.getElementById('toggle-add-shop-item');
+  var addShopForm = document.getElementById('add-shop-item-form');
+  var cancelAddShopBtn = document.getElementById('cancel-add-shop-item');
   var adminInboxList = document.getElementById('admin-inbox-list');
   var adminInboxCount = document.getElementById('admin-inbox-count');
   var lastAdminOpener = null;
 
   function setAdminTab(tabKey) {
-    var showInbox = tabKey === 'inbox';
+    var key = adminPanels[tabKey] ? tabKey : 'settings';
     adminTabs.forEach(function (tab) {
-      var active = tab.getAttribute('data-admin-tab') === tabKey;
+      var active = tab.getAttribute('data-admin-tab') === key;
       tab.classList.toggle('is-active', active);
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    if (adminPanelSettings) adminPanelSettings.hidden = showInbox;
-    if (adminPanelInbox) adminPanelInbox.hidden = !showInbox;
+    Object.keys(adminPanels).forEach(function (panelKey) {
+      if (adminPanels[panelKey]) {
+        adminPanels[panelKey].hidden = panelKey !== key;
+      }
+    });
   }
 
   adminTabs.forEach(function (tab) {
@@ -690,6 +912,179 @@ document.addEventListener('DOMContentLoaded', function () {
       setAdminTab(tab.getAttribute('data-admin-tab'));
     });
   });
+
+  function showShopStatus(msg) {
+    if (!adminShopMsg) return;
+    adminShopMsg.textContent = msg;
+    adminShopMsg.hidden = false;
+  }
+
+  function renderAdminShopList() {
+    if (!adminShopList) return;
+    if (!currentState.shopItems.length) {
+      adminShopList.innerHTML = '<li class="inbox-empty">Ingen varer i stalddørssalget. Klik på <strong>+ Tilføj vare</strong> ovenfor.</li>';
+      return;
+    }
+
+    adminShopList.innerHTML = currentState.shopItems.map(function (item) {
+      var isEditing = editingShopItemId === item.id;
+      var badgeHtml = item.inStock
+        ? '<span class="badge badge-green">På lager</span>'
+        : '<span class="badge badge-muted">Udsolgt i dag</span>';
+      var toggleLabel = item.inStock ? 'Meld udsolgt i dag' : 'Sæt på lager';
+
+      var editFormHtml = isEditing
+        ? '<form class="admin-shop-edit-form" data-shop-edit-form="' + escapeHtml(item.id) + '">' +
+            '<div class="form-field"><label>Navn</label><input type="text" name="name" value="' + escapeHtml(item.name) + '" required></div>' +
+            '<div class="admin-shop-form-grid">' +
+              '<div class="form-field"><label>Pris</label><input type="text" name="price" value="' + escapeHtml(item.price) + '" required></div>' +
+              '<div class="form-field"><label>Kategori</label><select name="category">' + buildCategoryOptions(item.category) + '</select></div>' +
+            '</div>' +
+            '<div class="form-field"><label>Kort beskrivelse</label><input type="text" name="note" value="' + escapeHtml(item.note) + '"></div>' +
+            '<div class="form-field"><label>Oprindelse / sådan produceres den</label><textarea name="origin">' + escapeHtml(item.origin) + '</textarea></div>' +
+            '<div class="inbox-actions">' +
+              '<button type="submit" class="inbox-btn inbox-btn-confirm">Gem vare</button>' +
+              '<button type="button" class="inbox-btn" data-shop-action="cancel-edit" data-shop-id="' + escapeHtml(item.id) + '">Annuller</button>' +
+            '</div>' +
+          '</form>'
+        : '';
+
+      return (
+        '<li class="admin-shop-card" data-admin-shop-id="' + escapeHtml(item.id) + '">' +
+          '<div class="admin-shop-card-head">' +
+            '<div>' +
+              '<div class="admin-shop-title">' + escapeHtml(item.name) + '</div>' +
+              '<div class="admin-shop-meta">' + escapeHtml(item.price) + ', ' + escapeHtml(item.category) + '</div>' +
+            '</div>' +
+            badgeHtml +
+          '</div>' +
+          (item.note ? '<div class="admin-shop-meta">' + escapeHtml(item.note) + '</div>' : '') +
+          '<div class="inbox-actions">' +
+            '<button type="button" class="inbox-btn inbox-btn-confirm" data-shop-action="toggle" data-shop-id="' + escapeHtml(item.id) + '">' + toggleLabel + '</button>' +
+            '<button type="button" class="inbox-btn" data-shop-action="edit" data-shop-id="' + escapeHtml(item.id) + '">Redigér</button>' +
+            '<button type="button" class="inbox-btn" data-shop-action="delete" data-shop-id="' + escapeHtml(item.id) + '">Slet</button>' +
+          '</div>' +
+          editFormHtml +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  if (toggleAddShopBtn && addShopForm) {
+    toggleAddShopBtn.addEventListener('click', function () {
+      var willShow = addShopForm.hidden;
+      addShopForm.hidden = !willShow;
+      toggleAddShopBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+      if (willShow) {
+        var nameInput = document.getElementById('new-shop-name');
+        if (nameInput) nameInput.focus();
+      }
+    });
+  }
+
+  if (cancelAddShopBtn && addShopForm && toggleAddShopBtn) {
+    cancelAddShopBtn.addEventListener('click', function () {
+      addShopForm.reset();
+      addShopForm.hidden = true;
+      toggleAddShopBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  if (addShopForm) {
+    addShopForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var nameEl = document.getElementById('new-shop-name');
+      var priceEl = document.getElementById('new-shop-price');
+      var catEl = document.getElementById('new-shop-category');
+      var noteEl = document.getElementById('new-shop-note');
+      var originEl = document.getElementById('new-shop-origin');
+
+      var name = nameEl ? nameEl.value.trim() : '';
+      var price = priceEl ? priceEl.value.trim() : '';
+      if (!name || !price) return;
+
+      var newItem = {
+        id: 'vare-' + Date.now(),
+        name: name,
+        price: price,
+        category: catEl ? catEl.value : 'Grønt & sæson',
+        note: noteEl ? noteEl.value.trim() : '',
+        origin: originEl ? originEl.value.trim() : '',
+        inStock: true
+      };
+
+      currentState.shopItems.unshift(newItem);
+      saveState(currentState);
+      renderShopLists(currentState.shopItems);
+      renderAdminShopList();
+      addShopForm.reset();
+      addShopForm.hidden = true;
+      if (toggleAddShopBtn) toggleAddShopBtn.setAttribute('aria-expanded', 'false');
+      showShopStatus('Varen er tilføjet til stalddørssalget.');
+    });
+  }
+
+  if (adminShopList) {
+    adminShopList.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-shop-action]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-shop-action');
+      var id = btn.getAttribute('data-shop-id');
+
+      if (action === 'toggle') {
+        currentState.shopItems = currentState.shopItems.map(function (item) {
+          if (item.id === id) item.inStock = !item.inStock;
+          return item;
+        });
+        saveState(currentState);
+        renderShopLists(currentState.shopItems);
+        renderAdminShopList();
+        showShopStatus('Lagerstatus er opdateret.');
+      } else if (action === 'edit') {
+        editingShopItemId = editingShopItemId === id ? null : id;
+        renderAdminShopList();
+      } else if (action === 'cancel-edit') {
+        editingShopItemId = null;
+        renderAdminShopList();
+      } else if (action === 'delete') {
+        currentState.shopItems = currentState.shopItems.filter(function (item) { return item.id !== id; });
+        if (editingShopItemId === id) editingShopItemId = null;
+        saveState(currentState);
+        renderShopLists(currentState.shopItems);
+        renderAdminShopList();
+        showShopStatus('Varen er fjernet fra listen.');
+      }
+    });
+
+    adminShopList.addEventListener('submit', function (event) {
+      var form = event.target.closest('[data-shop-edit-form]');
+      if (!form) return;
+      event.preventDefault();
+      var id = form.getAttribute('data-shop-edit-form');
+      var nameVal = (form.querySelector('[name="name"]').value || '').trim();
+      var priceVal = (form.querySelector('[name="price"]').value || '').trim();
+      var catVal = form.querySelector('[name="category"]').value;
+      var noteVal = (form.querySelector('[name="note"]').value || '').trim();
+      var originVal = (form.querySelector('[name="origin"]').value || '').trim();
+      if (!nameVal || !priceVal) return;
+
+      currentState.shopItems = currentState.shopItems.map(function (item) {
+        if (item.id === id) {
+          item.name = nameVal;
+          item.price = priceVal;
+          item.category = catVal;
+          item.note = noteVal;
+          item.origin = originVal;
+        }
+        return item;
+      });
+      editingShopItemId = null;
+      saveState(currentState);
+      renderShopLists(currentState.shopItems);
+      renderAdminShopList();
+      showShopStatus('Varen er opdateret.');
+    });
+  }
 
   function renderInbox() {
     var pendingCount = currentInbox.filter(function (item) { return item.status !== 'confirmed'; }).length;
@@ -753,10 +1148,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function openAdminDrawer(initialTab) {
     if (!adminDrawer || !adminBackdrop) return;
     lastAdminOpener = document.activeElement;
+    editingShopItemId = null;
     populateAdminForm(currentState);
+    renderAdminShopList();
     renderInbox();
-    setAdminTab(initialTab === 'inbox' ? 'inbox' : 'settings');
+    setAdminTab(initialTab || 'settings');
     if (adminStatusMsg) adminStatusMsg.hidden = true;
+    if (adminShopMsg) adminShopMsg.hidden = true;
     adminDrawer.hidden = false;
     adminBackdrop.hidden = false;
     window.requestAnimationFrame(function () {
@@ -824,16 +1222,30 @@ document.addEventListener('DOMContentLoaded', function () {
   if (resetAdminBtn) {
     resetAdminBtn.addEventListener('click', function () {
       clearStorage();
+      editingShopItemId = null;
       currentState = cloneDefaults();
       currentInbox = cloneDefaultInbox();
       applyStateToDOM(currentState);
       populateAdminForm(currentState);
+      renderAdminShopList();
       renderInbox();
       if (adminStatusMsg) {
-        adminStatusMsg.textContent = 'Standardindstillinger og indbakke er gendannet.';
+        adminStatusMsg.textContent = 'Standardindstillinger, stalddørssalg og indbakke er gendannet.';
         adminStatusMsg.hidden = false;
       }
+      if (adminShopMsg) adminShopMsg.hidden = true;
     });
+  }
+
+  // Hide the floating demo button while the footer is visible so it never overlaps the footer trigger
+  var siteFooter = document.querySelector('.site-footer');
+  if (siteFooter && floatingPillBtn && 'IntersectionObserver' in window) {
+    var footerObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        floatingPillBtn.classList.toggle('is-hidden-near-footer', entry.isIntersecting);
+      });
+    }, { threshold: 0.05 });
+    footerObserver.observe(siteFooter);
   }
 
   var openSmileyBtn = document.getElementById('open-smiley-modal');

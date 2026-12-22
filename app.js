@@ -1,71 +1,8 @@
-/* ==========================================================================
-   Skovbryn Gårdbutik — Interactive Logic (app.js)
-   Mobile drawer, scroll-to-top logo, cut breakdown tabs, FAQ accordion,
-   1-click box reservation, dual-tab booking/slagteliste form, Smiley modal,
-   and localStorage-backed Demo Admin Panel.
-   ========================================================================== */
-
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
   var STORAGE_KEY = 'skovbryn_demo_state_v1';
   var INBOX_STORAGE_KEY = 'skovbryn_demo_inbox_v1';
-
-  var DEFAULT_INBOX = [
-    {
-      id: 'demo-1',
-      mode: 'reservation',
-      name: 'Mette Lindholm',
-      phone: '28 41 19 04',
-      email: 'mette.lindholm@eksempel.dk',
-      product: '1/8 Græsfodret Angus (ca. 20–24 kg · 145 kr./kg)',
-      notes: 'Meget gerne et par kraftben med, hvis der er tilovers.',
-      status: 'pending',
-      createdAt: 'I dag · 08:14'
-    },
-    {
-      id: 'demo-2',
-      mode: 'slagteliste',
-      name: 'Henrik Vestergaard',
-      phone: '40 88 12 31',
-      email: 'henrik.v@eksempel.dk',
-      product: '1/4 Græsfodret Angus',
-      notes: 'Vil gerne på mail-listen til forårsholdet i maj.',
-      status: 'confirmed',
-      createdAt: 'I går · 17:42'
-    }
-  ];
-
-  function cloneDefaultInbox() {
-    return JSON.parse(JSON.stringify(DEFAULT_INBOX));
-  }
-
-  function loadInbox() {
-    try {
-      var raw = window.localStorage.getItem(INBOX_STORAGE_KEY);
-      if (!raw) return cloneDefaultInbox();
-      var parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : cloneDefaultInbox();
-    } catch (err) {
-      return cloneDefaultInbox();
-    }
-  }
-
-  function saveInbox(items) {
-    try {
-      window.localStorage.setItem(INBOX_STORAGE_KEY, JSON.stringify(items));
-    } catch (err) {
-      // Ignore storage errors gracefully
-    }
-  }
-
-  function clearInbox() {
-    try {
-      window.localStorage.removeItem(INBOX_STORAGE_KEY);
-    } catch (err) {
-      // Ignore storage errors gracefully
-    }
-  }
 
   var DEFAULT_STATE = {
     slaughterDate: '14. februar',
@@ -94,6 +31,31 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   };
 
+  var DEFAULT_INBOX = [
+    {
+      id: 'demo-1',
+      mode: 'reservation',
+      name: 'Mette Lindholm',
+      phone: '28 41 19 04',
+      email: 'mette.lindholm@eksempel.dk',
+      product: '1/8 Græsfodret Angus, ca. 20–24 kg, 145 kr./kg',
+      notes: 'Meget gerne et par kraftben med, hvis der er tilovers.',
+      status: 'pending',
+      createdAt: 'I dag kl. 08:14'
+    },
+    {
+      id: 'demo-2',
+      mode: 'slagteliste',
+      name: 'Henrik Vestergaard',
+      phone: '40 88 12 31',
+      email: 'henrik.v@eksempel.dk',
+      product: '1/4 Græsfodret Angus',
+      notes: 'Vil gerne på listen til forårsholdet i maj.',
+      status: 'confirmed',
+      createdAt: 'I går kl. 17:42'
+    }
+  ];
+
   var STATUS_META = {
     available: { label: 'Kan bestilles', badgeClass: 'badge-green', soldout: false },
     few: { label: 'Få tilbage', badgeClass: 'badge-ochre', soldout: false },
@@ -102,6 +64,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function cloneDefaults() {
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  function cloneDefaultInbox() {
+    return JSON.parse(JSON.stringify(DEFAULT_INBOX));
   }
 
   function loadState() {
@@ -130,28 +96,54 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  function loadInbox() {
+    try {
+      var raw = window.localStorage.getItem(INBOX_STORAGE_KEY);
+      if (!raw) return cloneDefaultInbox();
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : cloneDefaultInbox();
+    } catch (err) {
+      return cloneDefaultInbox();
+    }
+  }
+
   function saveState(state) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
-      // Ignore storage quota/privacy mode errors gracefully
+      // Ignore storage errors in restricted browsing modes
     }
   }
 
-  function clearState() {
+  function saveInbox(items) {
+    try {
+      window.localStorage.setItem(INBOX_STORAGE_KEY, JSON.stringify(items));
+    } catch (err) {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }
+
+  function clearStorage() {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(INBOX_STORAGE_KEY);
     } catch (err) {
-      // Ignore storage errors gracefully
+      // Ignore storage errors in restricted browsing modes
     }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   var currentState = loadState();
   var currentInbox = loadInbox();
 
-  /* ========================================================================
-     0. Inject Shared Demo Admin Drawer, Floating Pill & Smiley Modal
-     ======================================================================== */
+  // Inject shared overlays once so all 4 pages stay in sync without duplicating markup
   function ensureSharedOverlays() {
     if (!document.getElementById('floating-demo-pill')) {
       var pillBtn = document.createElement('button');
@@ -161,7 +153,6 @@ document.addEventListener('DOMContentLoaded', function () {
       pillBtn.setAttribute('aria-haspopup', 'dialog');
       pillBtn.setAttribute('aria-controls', 'demo-admin-drawer');
       pillBtn.innerHTML =
-        '<span class="floating-pill-dot" aria-hidden="true"></span>' +
         '<span>Prøv ejer-panelet</span>' +
         '<span class="floating-pill-badge" id="floating-pill-badge" aria-label="Afventende henvendelser">1</span>';
       document.body.appendChild(pillBtn);
@@ -173,10 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="modal-backdrop" id="demo-admin-backdrop" hidden></div>' +
         '<aside class="admin-drawer" id="demo-admin-drawer" role="dialog" aria-modal="true" aria-labelledby="demo-admin-title" aria-hidden="true" hidden>' +
           '<div class="admin-drawer-header">' +
-            '<div>' +
-              '<p class="section-eyebrow admin-eyebrow">Live demo · gemmes på alle sider</p>' +
-              '<h2 id="demo-admin-title">Ejer-panel (Skovbryn)</h2>' +
-            '</div>' +
+            '<h2 id="demo-admin-title">Ejer-panel (Demo)</h2>' +
             '<button type="button" class="drawer-close" id="close-demo-admin" aria-label="Luk ejer-panel">' +
               '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
             '</button>' +
@@ -187,27 +175,27 @@ document.addEventListener('DOMContentLoaded', function () {
           '</div>' +
           '<div class="admin-drawer-body">' +
             '<div id="admin-panel-settings" role="tabpanel" aria-labelledby="admin-tab-settings">' +
-              '<p class="admin-intro">Prøv at opdatere næste slagtedato, åbningstider eller status på kødkasserne — ændringerne gemmes i din browser (<code>localStorage</code>) og slår igennem på alle 4 sider med det samme.</p>' +
+              '<p class="admin-intro">Her kan du prøve at rette slagtedato, åbningstider og priser. Ændringerne gemmes lokalt i din browser og slår igennem på alle fire sider.</p>' +
               '<form id="demo-admin-form" class="admin-form">' +
                 '<fieldset class="admin-fieldset">' +
-                  '<legend>Næste slagtning &amp; åbningstider</legend>' +
+                  '<legend>Næste slagtning og åbningstider</legend>' +
                   '<div class="form-field"><label for="admin-slaughter-date">Næste slagtedato</label><input type="text" id="admin-slaughter-date" name="slaughterDate" value="14. februar"></div>' +
-                  '<div class="form-field"><label for="admin-slaughter-status">Slagtestatus</label><select id="admin-slaughter-status" name="slaughterStatus"><option value="Åben for reservation">Åben for reservation</option><option value="Få kasser tilbage">Få kasser tilbage</option><option value="Udsolgt — skriv på slagtelisten">Udsolgt — skriv på slagtelisten</option></select></div>' +
+                  '<div class="form-field"><label for="admin-slaughter-status">Slagtestatus</label><select id="admin-slaughter-status" name="slaughterStatus"><option value="Åben for reservation">Åben for reservation</option><option value="Få kasser tilbage">Få kasser tilbage</option><option value="Udsolgt (skriv på slagtelisten)">Udsolgt (skriv på slagtelisten)</option></select></div>' +
                   '<div class="form-field"><label for="admin-pickup-window">Afhentningsvindue</label><input type="text" id="admin-pickup-window" name="pickupWindow" value="4.–6. marts"></div>' +
                   '<div class="form-field"><label for="admin-opening-hours">Åbningstider i gårdbutikken</label><input type="text" id="admin-opening-hours" name="openingHours" value="alle dage kl. 07–18"></div>' +
                 '</fieldset>' +
                 '<fieldset class="admin-fieldset">' +
-                  '<legend>Kødkasser (pris &amp; status)</legend>' +
+                  '<legend>Kødkasser (pris og status)</legend>' +
                   '<div class="admin-product-row"><p class="admin-product-label">1/8 Græsfodret Angus</p><div class="admin-product-inputs"><input type="text" id="admin-price-ottendedel" aria-label="Pris for 1/8 Græsfodret Angus" value="145 kr./kg"><select id="admin-status-ottendedel" aria-label="Status for 1/8 Græsfodret Angus"><option value="few">Få tilbage</option><option value="available">Kan bestilles</option><option value="soldout">Udsolgt</option></select></div></div>' +
                   '<div class="admin-product-row"><p class="admin-product-label">1/4 Græsfodret Angus</p><div class="admin-product-inputs"><input type="text" id="admin-price-kvart" aria-label="Pris for 1/4 Græsfodret Angus" value="138 kr./kg"><select id="admin-status-kvart" aria-label="Status for 1/4 Græsfodret Angus"><option value="available">Kan bestilles</option><option value="few">Få tilbage</option><option value="soldout">Udsolgt</option></select></div></div>' +
                   '<div class="admin-product-row"><p class="admin-product-label">Grill- &amp; Bøfpakke (10 kg)</p><div class="admin-product-inputs"><input type="text" id="admin-price-grill" aria-label="Pris for Grill- og Bøfpakke" value="1.695 kr."><select id="admin-status-grill" aria-label="Status for Grill- og Bøfpakke"><option value="soldout">Udsolgt</option><option value="few">Få tilbage</option><option value="available">Kan bestilles</option></select></div></div>' +
                 '</fieldset>' +
                 '<div class="admin-status-msg" id="admin-status-msg" aria-live="polite" hidden></div>' +
-                '<div class="admin-actions"><button type="submit" class="btn btn-primary btn-full">Gem &amp; opdatér siden</button><button type="button" class="btn btn-outline btn-full" id="reset-demo-admin">Nulstil til standard</button></div>' +
+                '<div class="admin-actions"><button type="submit" class="btn btn-primary btn-full">Gem ændringer</button><button type="button" class="btn btn-outline btn-full" id="reset-demo-admin">Nulstil til standard</button></div>' +
               '</form>' +
             '</div>' +
             '<div id="admin-panel-inbox" role="tabpanel" aria-labelledby="admin-tab-inbox" hidden>' +
-              '<p class="admin-intro">Her lander reservationer og slagteliste-tilmeldinger fra formularen på <strong>Kødkasser</strong>. Prøv selv at sende en reservation og se den dukke op her.</p>' +
+              '<p class="admin-intro">Her lander reservationer og slagteliste-tilmeldinger fra formularen på siden <strong>Kødkasser</strong>.</p>' +
               '<ul class="admin-inbox-list" id="admin-inbox-list"></ul>' +
             '</div>' +
           '</div>' +
@@ -231,11 +219,11 @@ document.addEventListener('DOMContentLoaded', function () {
           '<div class="info-modal-body">' +
             '<div class="smiley-badge-box">' +
               '<svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#E7EFE5" stroke="#4E6749" stroke-width="2.5"/><circle cx="17" cy="19" r="2.3" fill="#4E6749"/><circle cx="31" cy="19" r="2.3" fill="#4E6749"/><path d="M15.5 27.5c2.2 3.8 5.2 5.5 8.5 5.5s6.3-1.7 8.5-5.5" stroke="#4E6749" stroke-width="2.5" stroke-linecap="round"/></svg>' +
-              '<div><p class="smiley-title">Skovbryn Gårdbutik · Demoversion</p><p class="smiley-meta">Skovbrynvej 14, 8660 Skanderborg · CVR 00000000</p></div>' +
+              '<div><p class="smiley-title">Skovbryn Gårdbutik (demoversion)</p><p class="smiley-meta">Skovbrynvej 14, 8660 Skanderborg, CVR 00000000</p></div>' +
             '</div>' +
-            '<p>På en rigtig dansk gårdbutiks hjemmeside er det lovpligtigt at linke direkte til virksomhedens offentlige kontrolrapport på <strong>findsmiley.dk</strong>.</p>' +
-            '<p class="body-muted">Da Skovbryn Gårdbutik er en fiktiv demonstrationsside, vises denne oversigt i stedet for et eksternt kontrolrapport-ID. Ved idriftsættelse indsættes gårdens officielle <code>findsmiley.dk</code>-link her.</p>' +
-            '<div class="info-modal-footer"><a href="https://www.findsmiley.dk/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Besøg findsmiley.dk &rarr;</a><button type="button" class="btn btn-primary btn-sm" id="close-smiley-modal-btn">Forstået</button></div>' +
+            '<p>På en rigtig dansk gårdbutiks hjemmeside linker man direkte til virksomhedens kontrolrapport på <strong>findsmiley.dk</strong>.</p>' +
+            '<p class="body-muted">Da Skovbryn Gårdbutik er en demonstrationsside, vises denne besked i stedet for et rigtigt kontrolrapport-ID.</p>' +
+            '<div class="info-modal-footer"><a href="https://www.findsmiley.dk/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Besøg findsmiley.dk &rarr;</a><button type="button" class="btn btn-primary btn-sm" id="close-smiley-modal-btn">Luk</button></div>' +
           '</div>' +
         '</div>';
       while (smileyWrapper.firstChild) {
@@ -246,9 +234,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   ensureSharedOverlays();
 
-  /* ========================================================================
-     1. Mobile Navigation Drawer & Logo Scroll-to-Top
-     ======================================================================== */
   var openMenuBtn = document.getElementById('mobile-menu-open');
   var closeMenuBtn = document.getElementById('mobile-menu-close');
   var mobileDrawer = document.getElementById('mobile-drawer');
@@ -280,9 +265,7 @@ document.addEventListener('DOMContentLoaded', function () {
         mobileBackdrop.hidden = true;
       }
     }, 260);
-    if (restoreFocus) {
-      openMenuBtn.focus();
-    }
+    if (restoreFocus) openMenuBtn.focus();
   }
 
   if (openMenuBtn) openMenuBtn.addEventListener('click', openMobileDrawer);
@@ -291,13 +274,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (mobileDrawer) {
     mobileDrawer.querySelectorAll('a[href^="#"]').forEach(function (link) {
-      link.addEventListener('click', function () {
-        closeMobileDrawer(false);
-      });
+      link.addEventListener('click', function () { closeMobileDrawer(false); });
     });
   }
 
-  // Smooth scroll-to-top for header, drawer, and footer brand logos
   document.querySelectorAll('a[href="#top"]').forEach(function (logoLink) {
     logoLink.addEventListener('click', function (event) {
       event.preventDefault();
@@ -309,9 +289,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  /* ========================================================================
-     2. "Hvad er der i kassen?" Cut Breakdown Tabs
-     ======================================================================== */
   var breakdownTabs = document.querySelectorAll('[data-breakdown-tab]');
   var breakdownPanels = {
     eighth: document.getElementById('breakdown-panel-eighth'),
@@ -334,25 +311,17 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  /* ========================================================================
-     3. Interactive FAQ Accordion
-     ======================================================================== */
-  var faqTriggers = document.querySelectorAll('.faq-trigger');
-  faqTriggers.forEach(function (trigger) {
+  document.querySelectorAll('.faq-trigger').forEach(function (trigger) {
     trigger.addEventListener('click', function () {
       var isExpanded = trigger.getAttribute('aria-expanded') === 'true';
       var panelId = trigger.getAttribute('aria-controls');
       var panel = panelId ? document.getElementById(panelId) : null;
       if (!panel) return;
-
       trigger.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
       panel.hidden = isExpanded;
     });
   });
 
-  /* ========================================================================
-     4. Dual-Tab Reservation / Slagteliste Form & 1-Click Box Pre-fill
-     ======================================================================== */
   var tabReserver = document.getElementById('tab-reserver');
   var tabSlagteliste = document.getElementById('tab-slagteliste');
   var reservationForm = document.getElementById('reservation-form');
@@ -385,46 +354,30 @@ document.addEventListener('DOMContentLoaded', function () {
     if (slagtelisteIntro) slagtelisteIntro.hidden = !isSlagteliste;
     if (productSelectGroup) productSelectGroup.hidden = isSlagteliste;
     if (slagtelistePrefGroup) slagtelistePrefGroup.hidden = !isSlagteliste;
-
-    if (phoneInput) {
-      phoneInput.required = !isSlagteliste;
-    }
-    if (phoneOptionalTag) {
-      phoneOptionalTag.hidden = !isSlagteliste;
-    }
+    if (phoneInput) phoneInput.required = !isSlagteliste;
+    if (phoneOptionalTag) phoneOptionalTag.hidden = !isSlagteliste;
 
     if (submitBtn) {
       submitBtn.textContent = isSlagteliste ? 'Skriv mig på slagtelisten' : 'Send reservation';
     }
     if (reassuranceText) {
       reassuranceText.textContent = isSlagteliste
-        ? 'Du får en venlig mail ca. 14 dage før næste slagtning — helt uforpligtende og uden nyhedsbrev-spam.'
-        : 'Ingen betaling nu — vi bekræfter din reservation på mail eller SMS inden for 24 timer.';
+        ? 'Du får en mail ca. 14 dage før næste slagtning. Det er helt uforpligtende.'
+        : 'Ingen betaling nu. Vi bekræfter din reservation på mail eller SMS inden for 24 timer.';
     }
 
     if (formError) formError.hidden = true;
     if (formFeedback) formFeedback.hidden = true;
   }
 
-  if (tabReserver) {
-    tabReserver.addEventListener('click', function () {
-      setFormMode('reservation');
-    });
-  }
-  if (tabSlagteliste) {
-    tabSlagteliste.addEventListener('click', function () {
-      setFormMode('slagteliste');
-    });
-  }
+  if (tabReserver) tabReserver.addEventListener('click', function () { setFormMode('reservation'); });
+  if (tabSlagteliste) tabSlagteliste.addEventListener('click', function () { setFormMode('slagteliste'); });
 
-  // Calendar "Skriv på slagtelisten" button
   document.querySelectorAll('[data-open-slagteliste]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       setFormMode('slagteliste');
       var reserverSection = document.getElementById('reserver');
-      if (reserverSection) {
-        reserverSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (reserverSection) reserverSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
       var nameField = document.getElementById('customer-name');
       if (nameField) {
         window.setTimeout(function () { nameField.focus({ preventScroll: true }); }, 450);
@@ -432,7 +385,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // 1-click "Reservér kasse" buttons on meat box cards (same page or cross-page from Forside)
   document.querySelectorAll('[data-reserve-product]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (btn.disabled) return;
@@ -451,9 +403,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (opt && !opt.disabled) {
           productSelect.value = productId;
           productSelect.classList.add('is-highlighted');
-          window.setTimeout(function () {
-            productSelect.classList.remove('is-highlighted');
-          }, 1600);
+          window.setTimeout(function () { productSelect.classList.remove('is-highlighted'); }, 1600);
         }
       }
 
@@ -464,14 +414,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   });
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
 
   if (reservationForm) {
     reservationForm.addEventListener('submit', function (event) {
@@ -485,7 +427,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var errors = [];
       if (!nameVal) errors.push('Indtast venligst dit navn.');
-      if (mode === 'reservation' && !phoneVal) errors.push('Indtast venligst dit telefonnummer, så vi kan sende besked om afhentning.');
+      if (mode === 'reservation' && !phoneVal) {
+        errors.push('Indtast venligst dit telefonnummer, så vi kan give besked om afhentning.');
+      }
       if (!emailVal || emailVal.indexOf('@') === -1 || emailVal.indexOf('.') === -1) {
         errors.push('Indtast venligst en gyldig e-mailadresse.');
       }
@@ -494,7 +438,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (mode === 'reservation' && productSelect) {
         var chosenOpt = productSelect.options[productSelect.selectedIndex];
         if (!chosenOpt || chosenOpt.disabled) {
-          errors.push('Den valgte kødkasse er desværre udsolgt — vælg en anden kasse eller skriv dig på slagtelisten.');
+          errors.push('Den valgte kødkasse er udsolgt denne gang. Vælg en anden kasse eller skriv dig på slagtelisten.');
         } else {
           selectedProductLabel = chosenOpt.textContent;
         }
@@ -511,8 +455,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (formError) formError.hidden = true;
 
-      // Save submission to Demo Admin Inbox in localStorage
-      var interestVal = slagtelistePref ? slagtelistePref.value : 'Alle kødkasser';
+      var interestVal = slagtelistePref ? slagtelistePref.value : 'Alle kødkasser og sæsonpakker';
       var now = new Date();
       var hh = String(now.getHours()).padStart(2, '0');
       var mm = String(now.getMinutes()).padStart(2, '0');
@@ -525,7 +468,7 @@ document.addEventListener('DOMContentLoaded', function () {
         product: mode === 'slagteliste' ? interestVal : selectedProductLabel,
         notes: notesVal,
         status: 'pending',
-        createdAt: 'Lige nu · ' + hh + ':' + mm
+        createdAt: 'Lige nu kl. ' + hh + ':' + mm
       });
       saveInbox(currentInbox);
       renderInbox();
@@ -534,12 +477,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (mode === 'slagteliste') {
           formFeedback.innerHTML =
             '<h3>Du er nu skrevet på slagtelisten</h3>' +
-            '<p>Tak, <strong>' + escapeHtml(nameVal) + '</strong>. Vi sender dig en besked på mail, så snart vi åbner for reservation til næste slagtning.</p>' +
+            '<p>Tak, <strong>' + escapeHtml(nameVal) + '</strong>. Vi sender dig en mail, så snart vi åbner for reservation til næste slagtning.</p>' +
             '<ul class="form-feedback-list">' +
-            '<li><strong>E-mail:</strong> ' + escapeHtml(emailVal) + '</li>' +
-            (phoneVal ? '<li><strong>Telefon:</strong> ' + escapeHtml(phoneVal) + '</li>' : '') +
-            '<li><strong>Interesse:</strong> ' + escapeHtml(interestVal) + '</li>' +
-            (notesVal ? '<li><strong>Kommentar:</strong> ' + escapeHtml(notesVal) + '</li>' : '') +
+            '<li>E-mail: ' + escapeHtml(emailVal) + '</li>' +
+            (phoneVal ? '<li>Telefon: ' + escapeHtml(phoneVal) + '</li>' : '') +
+            '<li>Interesse: ' + escapeHtml(interestVal) + '</li>' +
+            (notesVal ? '<li>Kommentar: ' + escapeHtml(notesVal) + '</li>' : '') +
             '</ul>' +
             '<div class="inbox-actions">' +
             '<button type="button" class="btn btn-outline btn-sm form-feedback-reset" id="reset-form-btn">Lav en ny henvendelse</button>' +
@@ -548,12 +491,12 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
           formFeedback.innerHTML =
             '<h3>Tak for din reservation, ' + escapeHtml(nameVal) + '</h3>' +
-            '<p>Vi har registreret din forespørgsel til slagtningen <strong>' + escapeHtml(currentState.slaughterDate) + '</strong> (forventet afhentning ' + escapeHtml(currentState.pickupWindow) + '). Ingen betaling nu — vi bekræfter på SMS eller mail inden for 24 timer.</p>' +
+            '<p>Vi har noteret din reservation til slagtningen <strong>' + escapeHtml(currentState.slaughterDate) + '</strong> med forventet afhentning ' + escapeHtml(currentState.pickupWindow) + '. Du betaler først ved afhentning, og vi bekræfter på SMS eller mail inden for 24 timer.</p>' +
             '<ul class="form-feedback-list">' +
-            '<li><strong>Valgt kasse:</strong> ' + escapeHtml(selectedProductLabel) + '</li>' +
-            '<li><strong>Telefon:</strong> ' + escapeHtml(phoneVal) + '</li>' +
-            '<li><strong>E-mail:</strong> ' + escapeHtml(emailVal) + '</li>' +
-            (notesVal ? '<li><strong>Kommentar:</strong> ' + escapeHtml(notesVal) + '</li>' : '') +
+            '<li>Valgt kasse: ' + escapeHtml(selectedProductLabel) + '</li>' +
+            '<li>Telefon: ' + escapeHtml(phoneVal) + '</li>' +
+            '<li>E-mail: ' + escapeHtml(emailVal) + '</li>' +
+            (notesVal ? '<li>Kommentar: ' + escapeHtml(notesVal) + '</li>' : '') +
             '</ul>' +
             '<div class="inbox-actions">' +
             '<button type="button" class="btn btn-outline btn-sm form-feedback-reset" id="reset-form-btn">Send en ny reservation</button>' +
@@ -561,7 +504,6 @@ document.addEventListener('DOMContentLoaded', function () {
             '</div>';
         }
 
-        formFeedback.hidden = false;
         reservationForm.reset();
         setFormMode(mode);
         formFeedback.hidden = false;
@@ -584,31 +526,25 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* ========================================================================
-     5. Apply State to DOM & Sync Demo Admin Panel
-     ======================================================================== */
   function applyStateToDOM(state) {
-    // Announcement bar
     var annSlaughter = document.getElementById('announcement-slaughter');
     var annHours = document.getElementById('announcement-hours');
     if (annSlaughter) {
-      annSlaughter.textContent = 'Næste slagtning: ' + state.slaughterDate + ' (' + state.slaughterStatus.toLowerCase() + ')';
+      annSlaughter.textContent = 'Næste slagtning: ' + state.slaughterDate + ' (' + state.slaughterStatus.toLowerCase() + ').';
     }
     if (annHours) {
-      annHours.textContent = 'Selvbetjent gårdbutik åben ' + state.openingHours;
+      annHours.textContent = 'Gårdbutikken er åben ' + state.openingHours + '.';
     }
 
-    // Opening hours across page
     var heroHours = document.getElementById('hero-hours-note');
     var shopHours = document.getElementById('shop-opening-hours');
     var drawerHours = document.getElementById('drawer-opening-hours');
     var footerHours = document.getElementById('footer-opening-hours');
-    if (heroHours) heroHours.textContent = 'Selvbetjening ' + state.openingHours;
+    if (heroHours) heroHours.textContent = '18 dages krogmodning, selvbetjening ' + state.openingHours + ' og betaling med MobilePay.';
     if (shopHours) shopHours.textContent = 'Åbent ' + state.openingHours;
     if (drawerHours) drawerHours.textContent = 'Åben ' + state.openingHours;
     if (footerHours) footerHours.textContent = 'Selvbetjening ' + state.openingHours;
 
-    // Slaughter banner, Hero season card, Capacity meter & Calendar row 1
     var slaughterDateEl = document.getElementById('slaughter-date');
     var slaughterStatusEl = document.getElementById('slaughter-status');
     var pickupWindowEl = document.getElementById('pickup-window');
@@ -632,14 +568,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (heroSlaughterDate) heroSlaughterDate.textContent = state.slaughterDate;
     if (heroSlaughterSpots) {
       heroSlaughterSpots.textContent = isSlaughterSoldout
-        ? 'Holdet er fyldt · Skriv dig på slagtelisten'
-        : remainingCount + ' af 8 kasser tilbage · Afregnes pr. pakket kg';
+        ? 'Holdet er fyldt. Skriv dig på slagtelisten.'
+        : remainingCount + ' af 8 kasser tilbage. Afregnes pr. pakket kg.';
     }
     if (capacityLabel) capacityLabel.textContent = reservedCount + ' af 8 kasser reserveret';
     if (capacityRemaining) {
-      capacityRemaining.textContent = isSlaughterSoldout
-        ? 'Holdet er fyldt'
-        : remainingCount + ' kasser tilbage';
+      capacityRemaining.textContent = isSlaughterSoldout ? 'Holdet er fyldt' : remainingCount + ' kasser tilbage';
     }
     if (capacityBar) capacityBar.setAttribute('aria-valuenow', String(reservedCount));
     if (capacityFill) {
@@ -650,31 +584,20 @@ document.addEventListener('DOMContentLoaded', function () {
     if (pickupWindowEl) {
       pickupWindowEl.textContent = 'Forventet afhentning på gården: ' + state.pickupWindow + ' efter 18 dages krogmodning.';
     }
+
+    var badgeClass = isSlaughterSoldout ? 'badge-muted' : (isSlaughterFew ? 'badge-ochre' : 'badge-green');
     if (slaughterStatusEl) {
       slaughterStatusEl.textContent = state.slaughterStatus;
-      slaughterStatusEl.className = 'badge ' + (
-        isSlaughterSoldout
-          ? 'badge-muted'
-          : isSlaughterFew
-            ? 'badge-ochre'
-            : 'badge-green'
-      );
+      slaughterStatusEl.className = 'badge ' + badgeClass;
     }
 
     if (calDate1) calDate1.textContent = state.slaughterDate;
     if (calPickup1) calPickup1.textContent = 'Afhentning ' + state.pickupWindow;
     if (calStatus1) {
       calStatus1.textContent = state.slaughterStatus;
-      calStatus1.className = 'badge ' + (
-        isSlaughterSoldout
-          ? 'badge-muted'
-          : isSlaughterFew
-            ? 'badge-ochre'
-            : 'badge-green'
-      );
+      calStatus1.className = 'badge ' + badgeClass;
     }
 
-    // Product cards & Reservation select options
     var firstAvailableId = null;
     Object.keys(state.products).forEach(function (id) {
       var prod = state.products[id];
@@ -708,7 +631,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var opt = productSelect.querySelector('option[value="' + id + '"]');
         if (opt) {
           opt.disabled = meta.soldout;
-          opt.textContent = prod.name + ' (' + prod.weight + ' · ' + prod.price + ' — ' + meta.label + ')';
+          opt.textContent = prod.name + ', ' + prod.weight + ', ' + prod.price + ' (' + meta.label + ')';
         }
       }
     });
@@ -735,9 +658,6 @@ document.addEventListener('DOMContentLoaded', function () {
     setVal('admin-status-grill', state.products['grill-boefpakke'].status);
   }
 
-  /* ========================================================================
-     6. Demo Admin Drawer Controls & Live Inbox
-     ======================================================================== */
   var openAdminBtn = document.getElementById('open-demo-admin');
   var floatingPillBtn = document.getElementById('floating-demo-pill');
   var floatingPillBadge = document.getElementById('floating-pill-badge');
@@ -798,9 +718,9 @@ document.addEventListener('DOMContentLoaded', function () {
             '<span class="inbox-name">' + escapeHtml(item.name) + '</span>' +
             badgeHtml +
           '</div>' +
-          '<div class="inbox-meta">' + escapeHtml(typeLabel) + ' · ' + escapeHtml(item.createdAt) + '</div>' +
+          '<div class="inbox-meta">' + escapeHtml(typeLabel) + ', ' + escapeHtml(item.createdAt) + '</div>' +
           '<div class="inbox-meta"><strong>' + escapeHtml(item.product) + '</strong></div>' +
-          '<div class="inbox-meta">' + escapeHtml(item.email) + (item.phone ? ' · Tlf. ' + escapeHtml(item.phone) : '') + '</div>' +
+          '<div class="inbox-meta">' + escapeHtml(item.email) + (item.phone ? ', tlf. ' + escapeHtml(item.phone) : '') + '</div>' +
           (item.notes ? '<div class="inbox-note">' + escapeHtml(item.notes) + '</div>' : '') +
           '<div class="inbox-actions">' +
             (!isConfirmed ? '<button type="button" class="inbox-btn inbox-btn-confirm" data-inbox-action="confirm" data-inbox-id="' + escapeHtml(item.id) + '">Markér bekræftet</button>' : '') +
@@ -903,23 +823,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (resetAdminBtn) {
     resetAdminBtn.addEventListener('click', function () {
-      clearState();
-      clearInbox();
+      clearStorage();
       currentState = cloneDefaults();
       currentInbox = cloneDefaultInbox();
       applyStateToDOM(currentState);
       populateAdminForm(currentState);
       renderInbox();
       if (adminStatusMsg) {
-        adminStatusMsg.textContent = 'Standardindstillinger og demo-indbakke er gendannet.';
+        adminStatusMsg.textContent = 'Standardindstillinger og indbakke er gendannet.';
         adminStatusMsg.hidden = false;
       }
     });
   }
 
-  /* ========================================================================
-     7. Fødevarestyrelsen Smiley Modal
-     ======================================================================== */
   var openSmileyBtn = document.getElementById('open-smiley-modal');
   var closeSmileyX = document.getElementById('close-smiley-modal');
   var closeSmileyBtn = document.getElementById('close-smiley-modal-btn');
@@ -951,7 +867,6 @@ document.addEventListener('DOMContentLoaded', function () {
   if (closeSmileyBtn) closeSmileyBtn.addEventListener('click', closeSmileyModal);
   if (smileyBackdrop) smileyBackdrop.addEventListener('click', closeSmileyModal);
 
-  // Global Escape key handler for all drawers/modals
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
     if (smileyModal && !smileyModal.hidden) {
@@ -963,11 +878,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // Initial DOM sync
   applyStateToDOM(currentState);
   renderInbox();
 
-  // Apply URL query parameters on koedkasser.html (?product=... or ?tab=slagteliste)
+  // Pre-fill reservation form when arriving from index.html via query params
   if (reservationForm && window.URLSearchParams) {
     var params = new window.URLSearchParams(window.location.search);
     var requestedTab = params.get('tab');
@@ -981,9 +895,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (matchingOpt && !matchingOpt.disabled) {
         productSelect.value = requestedProduct;
         productSelect.classList.add('is-highlighted');
-        window.setTimeout(function () {
-          productSelect.classList.remove('is-highlighted');
-        }, 1600);
+        window.setTimeout(function () { productSelect.classList.remove('is-highlighted'); }, 1600);
       }
     }
   }

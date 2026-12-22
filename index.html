@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Skovbryn Gårdbutik — Økologisk &amp; græsfodret Angus ved Skanderborg</title>
   <meta name="description" content="Familiedrevet økologisk gårdbutik ved Skanderborg. Krogmodnet, 100 % græsfodret Angus-oksekød i kødkasser samt selvbetjent stalddørssalg åbent alle dage kl. 07–18.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%234E6749'/%3E%3Cpath d='M7 25.5c3.5-3.2 7.2-4.8 11-4.8s7.5 1.6 11 4.8' fill='none' stroke='%23FAF8F3' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 20.5V10.5' fill='none' stroke='%23FAF8F3' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 17.5c-3.4-.3-5.8-2.5-6.2-5.6 3.2.2 5.6 2.2 6.2 5.6Z' fill='%23FAF8F3'/%3E%3Cpath d='M18 15c3.2-.4 5.5-2.4 5.8-5.3-3 .2-5.2 2-5.8 5.3Z' fill='%23E7EFE5'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#indhold">Spring til indhold</a>
 
   <!-- Top Announcement Bar -->
@@ -25,10 +27,17 @@
   </div>
 
   <!-- Sticky Light Header -->
-  <header class="site-header" id="top">
+  <header class="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand-logo" aria-label="Skovbryn Gårdbutik — gå til toppen">
-        Skovbryn Gårdbutik
+      <a href="#top" class="brand-logo" id="header-logo" aria-label="Skovbryn Gårdbutik — gå til toppen">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#E7EFE5"/>
+          <path d="M7.5 25.5c3.4-3 7-4.5 10.5-4.5s7.1 1.5 10.5 4.5" stroke="#4E6749" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M18 20.8V10.5" stroke="#4E6749" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M18 17.6c-3.4-.3-5.8-2.5-6.2-5.6 3.2.2 5.6 2.2 6.2 5.6Z" fill="#4E6749"/>
+          <path d="M18 14.8c3.2-.4 5.5-2.4 5.8-5.3-3 .2-5.2 2-5.8 5.3Z" fill="#6D8767"/>
+        </svg>
+        <span class="brand-wordmark">Skovbryn Gårdbutik</span>
       </a>
 
       <nav class="main-nav" aria-label="Hovednavigation">
@@ -66,7 +75,16 @@
     aria-hidden="true"
   >
     <div class="mobile-drawer-header">
-      <span class="brand-logo">Skovbryn Gårdbutik</span>
+      <a href="#top" class="brand-logo drawer-brand-logo" aria-label="Skovbryn Gårdbutik — gå til toppen">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#E7EFE5"/>
+          <path d="M7.5 25.5c3.4-3 7-4.5 10.5-4.5s7.1 1.5 10.5 4.5" stroke="#4E6749" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M18 20.8V10.5" stroke="#4E6749" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M18 17.6c-3.4-.3-5.8-2.5-6.2-5.6 3.2.2 5.6 2.2 6.2 5.6Z" fill="#4E6749"/>
+          <path d="M18 14.8c3.2-.4 5.5-2.4 5.8-5.3-3 .2-5.2 2-5.8 5.3Z" fill="#6D8767"/>
+        </svg>
+        <span class="brand-wordmark">Skovbryn Gårdbutik</span>
+      </a>
       <button
         type="button"
         class="drawer-close"
@@ -154,6 +172,36 @@
             <p class="body-muted">
               Vi slagter i små, rolige hold, så alt kød udnyttes med respekt for dyret. Fersk, krogmodnet oksekød kan kun afhentes i 2–3 dage lige efter opskæring — derfor reserverer du din kasse på forhånd og betaler først ved afhentning ud fra den præcise slagtevægt.
             </p>
+
+            <!-- Compact 3-row Slaughter Calendar -->
+            <div class="slaughter-calendar" aria-label="Kommende slagtedatoer">
+              <p class="calendar-heading">Kommende slagtekalender</p>
+              <ul class="calendar-list">
+                <li class="calendar-row is-current">
+                  <div class="calendar-date-wrap">
+                    <strong class="calendar-date" id="calendar-date-1">14. februar</strong>
+                    <span class="calendar-sub" id="calendar-pickup-1">Afhentning 4.–6. marts</span>
+                  </div>
+                  <span class="badge badge-ochre" id="calendar-status-1">Få kasser tilbage</span>
+                </li>
+                <li class="calendar-row">
+                  <div class="calendar-date-wrap">
+                    <strong class="calendar-date">28. marts</strong>
+                    <span class="calendar-sub">Afhentning 15.–17. april</span>
+                  </div>
+                  <span class="badge badge-green">Åben for forudbestilling</span>
+                </li>
+                <li class="calendar-row">
+                  <div class="calendar-date-wrap">
+                    <strong class="calendar-date">Maj</strong>
+                    <span class="calendar-sub">Forårshold på frisk græs</span>
+                  </div>
+                  <button type="button" class="calendar-list-cta" data-open-slagteliste>
+                    Skriv på slagtelisten &rarr;
+                  </button>
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div class="slaughter-intro-media">
@@ -194,13 +242,13 @@
               Finparteret blanding med ca. 40 % hakket oksekød og 60 % bøffer, stege og simrekød. Fylder ca. 1,5–2 fryseskuffer.
             </p>
             <div class="product-card-footer">
-              <a
-                href="#reserver"
+              <button
+                type="button"
                 class="btn btn-primary btn-full"
                 data-reserve-product="ottendedel-angus"
               >
                 Reservér kasse
-              </a>
+              </button>
             </div>
           </article>
 
@@ -226,13 +274,13 @@
               Til den store familie eller deling med naboen. Vakuumpakket og tydeligt mærket. Fylder ca. 3–4 fryseskuffer.
             </p>
             <div class="product-card-footer">
-              <a
-                href="#reserver"
+              <button
+                type="button"
                 class="btn btn-primary btn-full"
                 data-reserve-product="kvart-angus"
               >
                 Reservér kasse
-              </a>
+              </button>
             </div>
           </article>
 
@@ -270,6 +318,115 @@
             </div>
           </article>
         </div>
+
+        <!-- "Hvad er der i kassen?" Butcher Cut Breakdown -->
+        <div class="breakdown-card" id="cut-breakdown" aria-labelledby="breakdown-heading">
+          <div class="breakdown-header">
+            <div>
+              <p class="section-eyebrow">Slagterens udskæringer</p>
+              <h3 id="breakdown-heading">Hvad er der i kassen?</h3>
+              <p class="body-muted breakdown-intro">
+                Alt kød er modnet på krog i 18 dage, finparteret af vores lokale slagter og vakuumpakket i overskuelige familiepakker med udskæring og vægt på etiketten.
+              </p>
+            </div>
+            <div class="breakdown-tabs" role="tablist" aria-label="Vælg kassestørrelse for indholdsoversigt">
+              <button
+                type="button"
+                class="breakdown-tab is-active"
+                id="breakdown-tab-eighth"
+                role="tab"
+                aria-selected="true"
+                aria-controls="breakdown-panel-eighth"
+                data-breakdown-tab="eighth"
+              >
+                Se indhold i 1/8 Angus
+              </button>
+              <button
+                type="button"
+                class="breakdown-tab"
+                id="breakdown-tab-quarter"
+                role="tab"
+                aria-selected="false"
+                aria-controls="breakdown-panel-quarter"
+                data-breakdown-tab="quarter"
+              >
+                Se indhold i 1/4 Angus
+              </button>
+            </div>
+          </div>
+
+          <div class="breakdown-panel" id="breakdown-panel-eighth" role="tabpanel" aria-labelledby="breakdown-tab-eighth">
+            <ul class="breakdown-grid">
+              <li class="breakdown-item">
+                <div class="breakdown-item-top">
+                  <strong>Hakket oksekød (8–12 % fedt)</strong>
+                  <span class="breakdown-qty">ca. 8–9 kg</span>
+                </div>
+                <p>Pakket i flade 500 g vakuumpakker, så de tør hurtigt op og er lette at stable i fryseren.</p>
+              </li>
+              <li class="breakdown-item">
+                <div class="breakdown-item-top">
+                  <strong>Bøffer &amp; fine udskæringer</strong>
+                  <span class="breakdown-qty">ca. 3–3,5 kg</span>
+                </div>
+                <p>Entrecote / ribeye, højreb- eller striploinbøffer samt andel af mørbrad eller filet.</p>
+              </li>
+              <li class="breakdown-item">
+                <div class="breakdown-item-top">
+                  <strong>Stege til weekend &amp; gæster</strong>
+                  <span class="breakdown-qty">ca. 4,5–5,5 kg</span>
+                </div>
+                <p>Culotte eller cuvette, tyksteg, klump eller roastbeef — skåret i passende størrelser på 1–1,4 kg.</p>
+              </li>
+              <li class="breakdown-item">
+                <div class="breakdown-item-top">
+                  <strong>Simrekød &amp; gryderetter</strong>
+                  <span class="breakdown-qty">ca. 4–5 kg</span>
+                </div>
+                <p>Osso buco (skank), bov / tykkam og tern til braisering, gullasch og langtidssimrede retter.</p>
+              </li>
+            </ul>
+            <p class="breakdown-footnote">
+              <strong>Gratis tilvalg efter ønske:</strong> Kraftben til suppe samt lever eller hjerte kan lægges ved uden merpris — skriv det blot i kommentarfeltet ved reservation.
+            </p>
+          </div>
+
+          <div class="breakdown-panel" id="breakdown-panel-quarter" role="tabpanel" aria-labelledby="breakdown-tab-quarter" hidden>
+            <ul class="breakdown-grid">
+              <li class="breakdown-item">
+                <div class="breakdown-item-top">
+                  <strong>Hakket oksekød (8–12 % fedt)</strong>
+                  <span class="breakdown-qty">ca. 16–18 kg</span>
+                </div>
+                <p>32–36 flade 500 g pakker — oplagt til børnefamilien eller til deling mellem to husstande.</p>
+              </li>
+              <li class="breakdown-item">
+                <div class="breakdown-item-top">
+                  <strong>Bøffer &amp; fine udskæringer</strong>
+                  <span class="breakdown-qty">ca. 6–7 kg</span>
+                </div>
+                <p>Entrecote / ribeye, striploin, mørbrad samt flanksteak eller nyretap til pande og grill.</p>
+              </li>
+              <li class="breakdown-item">
+                <div class="breakdown-item-top">
+                  <strong>Stege til weekend &amp; gæster</strong>
+                  <span class="breakdown-qty">ca. 9–11 kg</span>
+                </div>
+                <p>Både culotte og cuvette, tyksteg, klump, yderlår og roastbeef — kan tilpasses hvis I ønsker flere bøffer.</p>
+              </li>
+              <li class="breakdown-item">
+                <div class="breakdown-item-top">
+                  <strong>Simrekød &amp; gryderetter</strong>
+                  <span class="breakdown-qty">ca. 8–10 kg</span>
+                </div>
+                <p>Osso buco, oksebryst til langtidsstegning, tykkam, bov og udskåret grydekød.</p>
+              </li>
+            </ul>
+            <p class="breakdown-footnote">
+              <strong>Gratis tilvalg efter ønske:</strong> Kraftben, marvben og indmad (lever, hjerte, hale) kan reserveres med — angiv det ved bestilling.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -277,7 +434,7 @@
     <section class="section section-sand" id="staldduerssalg" aria-labelledby="staldduerssalg-heading">
       <div class="container">
         <div class="shop-grid">
-          <div class="shop-media">
+          <div class="shop-media-col">
             <figure class="media-frame media-portrait-soft" data-fallback-label="Selvbetjent gårdbutik med æg og honning">
               <img
                 src="images/gaardbutik.jpg"
@@ -289,6 +446,40 @@
                 onerror="this.closest('.media-frame').classList.add('is-fallback'); this.style.display='none';"
               >
             </figure>
+
+            <!-- Find Vej & Praktisk Kort-boks -->
+            <div class="directions-card" id="find-vej">
+              <div class="directions-header">
+                <div class="directions-pin" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/>
+                    <circle cx="12" cy="10" r="2.5"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="directions-eyebrow">Find vej til gården</p>
+                  <h3 class="directions-title">Skovbrynvej 14, 8660 Skanderborg</h3>
+                </div>
+              </div>
+
+              <p class="directions-note">
+                Drej ned ad den lille grusvej ved det grønne træskilt med <em>Skovbryn</em>. Der er gratis parkering på gårdspladsen lige foran stalddøren — ca. 8 minutters kørsel fra Skanderborg og E45.
+              </p>
+
+              <div class="directions-chips">
+                <span class="info-chip">Grusvej &amp; gårdspladsparkering</span>
+                <span class="info-chip">8 min. fra Skanderborg</span>
+              </div>
+
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Skovbrynvej+14,+8660+Skanderborg"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline btn-sm directions-btn"
+              >
+                Åbn rutevejledning i Google Maps &rarr;
+              </a>
+            </div>
           </div>
 
           <div class="shop-content">
@@ -416,14 +607,14 @@
                 <button
                   type="button"
                   class="faq-trigger"
-                  aria-expanded="true"
+                  aria-expanded="false"
                   aria-controls="faq-panel-betaling-vaegt"
                 >
                   <span>Hvordan betaler man, når vægten svinger lidt?</span>
                   <span class="faq-icon" aria-hidden="true"></span>
                 </button>
               </h4>
-              <div class="faq-panel" id="faq-panel-betaling-vaegt">
+              <div class="faq-panel" id="faq-panel-betaling-vaegt" hidden>
                 <p>
                   Fordi hvert dyr er forskelligt, kender vi først den helt nøjagtige vægt, når slagteren har parteret kødet. Vi sender dig vægt og endelig pris på SMS eller mail inden afhentning, og du betaler med MobilePay på gården.
                 </p>
@@ -435,14 +626,14 @@
                 <button
                   type="button"
                   class="faq-trigger"
-                  aria-expanded="true"
+                  aria-expanded="false"
                   aria-controls="faq-panel-koeletaske"
                 >
                   <span>Skal jeg selv have køletaske med?</span>
                   <span class="faq-icon" aria-hidden="true"></span>
                 </button>
               </h4>
-              <div class="faq-panel" id="faq-panel-koeletaske">
+              <div class="faq-panel" id="faq-panel-koeletaske" hidden>
                 <p>
                   Kødet udleveres i en solid papkasse direkte fra vores kølerum. Hvis du har mere end 30–40 minutters kørsel hjem, er det en god idé at medbringe en køletaske eller et par køleelementer — især i sommerhalvåret.
                 </p>
@@ -454,14 +645,14 @@
                 <button
                   type="button"
                   class="faq-trigger"
-                  aria-expanded="true"
+                  aria-expanded="false"
                   aria-controls="faq-panel-aabningstid"
                 >
                   <span>Kan man komme forbi uden for åbningstid?</span>
                   <span class="faq-icon" aria-hidden="true"></span>
                 </button>
               </h4>
-              <div class="faq-panel" id="faq-panel-aabningstid">
+              <div class="faq-panel" id="faq-panel-aabningstid" hidden>
                 <p>
                   Stalddørssalget er åbent alle dage kl. 07–18. Skal du hente en reserveret kødkasse og passer afhentningstidsrummet dig ikke helt, finder vi som regel en løsning — skriv det blot i kommentarfeltet eller ring til Søren.
                 </p>
@@ -574,6 +765,10 @@
           </div>
 
           <form class="reservation-form" id="reservation-form" data-mode="reservation" novalidate>
+            <div class="form-mode-banner" id="slagteliste-intro" hidden>
+              Få en venlig mail ca. 14 dage før næste slagtning, så du kan sikre dig kød før vi melder udsolgt. Ingen nyhedsbrev-spam — kun besked om slagtninger.
+            </div>
+
             <div class="form-grid">
               <div class="form-field">
                 <label for="customer-name">Navn</label>
@@ -587,8 +782,11 @@
                 >
               </div>
 
-              <div class="form-field">
-                <label for="customer-phone">Telefon</label>
+              <div class="form-field" id="phone-field-group">
+                <label for="customer-phone">
+                  Telefon
+                  <span class="label-optional" id="phone-optional-tag" hidden>(valgfri)</span>
+                </label>
                 <input
                   type="tel"
                   id="customer-phone"
@@ -621,7 +819,17 @@
               </select>
             </div>
 
-            <div class="form-field">
+            <div class="form-field" id="slagteliste-pref-group" hidden>
+              <label for="slagteliste-pref">Hvad er du typisk interesseret i? <span class="label-optional">(valgfri)</span></label>
+              <select id="slagteliste-pref" name="interest">
+                <option value="Alle kødkasser &amp; sæsonpakker">Alle kødkasser &amp; sæsonpakker</option>
+                <option value="1/8 Græsfodret Angus">1/8 Græsfodret Angus (ca. 20–24 kg)</option>
+                <option value="1/4 Græsfodret Angus">1/4 Græsfodret Angus (ca. 40–48 kg)</option>
+                <option value="Grill- &amp; Bøfpakke (10 kg)">Grill- &amp; Bøfpakke (10 kg)</option>
+              </select>
+            </div>
+
+            <div class="form-field" id="notes-field-group">
               <label for="customer-notes">Kommentar eller ønsker <span class="label-optional">(valgfri)</span></label>
               <textarea
                 id="customer-notes"
@@ -630,6 +838,8 @@
                 placeholder="F.eks. ønsket afhentningsdag, ekstra kraftben eller spørgsmål til udskæringer"
               ></textarea>
             </div>
+
+            <div class="form-error" id="form-error" role="alert" hidden></div>
 
             <div class="form-actions">
               <button type="submit" class="btn btn-primary btn-full" id="reservation-submit">
@@ -652,7 +862,16 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <p class="footer-brand">Skovbryn Gårdbutik</p>
+          <a href="#top" class="footer-brand-link" aria-label="Skovbryn Gårdbutik — gå til toppen">
+            <svg class="brand-mark" width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="rgba(250, 248, 243, 0.14)"/>
+              <path d="M7.5 25.5c3.4-3 7-4.5 10.5-4.5s7.1 1.5 10.5 4.5" stroke="#FAF8F3" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M18 20.8V10.5" stroke="#FAF8F3" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M18 17.6c-3.4-.3-5.8-2.5-6.2-5.6 3.2.2 5.6 2.2 6.2 5.6Z" fill="#FAF8F3"/>
+              <path d="M18 14.8c3.2-.4 5.5-2.4 5.8-5.3-3 .2-5.2 2-5.8 5.3Z" fill="#C9D1C5"/>
+            </svg>
+            <span class="footer-brand">Skovbryn Gårdbutik</span>
+          </a>
           <p class="footer-text">
             Familiedrevet økologisk gårdbutik med 100 % græsfodret Angus-oksekød og lokale gårdvarer ved Skanderborg.
           </p>
@@ -668,7 +887,7 @@
             <li id="footer-opening-hours">Selvbetjening alle dage kl. 07–18</li>
             <li>Tlf. <a href="tel:+4520123456">+45 20 12 34 56</a></li>
             <li>Mail: <a href="mailto:hej@skovbryn-demo.dk">hej@skovbryn-demo.dk</a></li>
-            <li>Betaling med MobilePay i butikken</li>
+            <li><a href="#find-vej">Find vej &amp; parkering</a></li>
           </ul>
         </div>
 
@@ -680,13 +899,15 @@
             <li><a href="#saadan-handler-du">Sådan foregår handelen</a></li>
             <li><a href="#om-gaarden">Om gården &amp; naturpleje</a></li>
             <li>
-              <a
-                href="#kontrolrapport"
+              <button
+                type="button"
                 class="footer-smiley-link"
-                aria-label="Fødevarestyrelsens kontrolrapport (Smiley) — demopladsholder"
+                id="open-smiley-modal"
+                aria-haspopup="dialog"
+                aria-controls="smiley-modal"
               >
                 Fødevarestyrelsens kontrolrapport (Smiley)
-              </a>
+              </button>
             </li>
           </ul>
         </div>
@@ -701,6 +922,8 @@
           class="btn-demo-admin"
           id="open-demo-admin"
           data-demo-admin-trigger
+          aria-haspopup="dialog"
+          aria-controls="demo-admin-drawer"
         >
           Prøv ejer-panelet (Demo)
         </button>
@@ -708,58 +931,160 @@
     </div>
   </footer>
 
-  <!-- Minimal JS (Phase 1): Mobile Navigation Drawer Only -->
-  <script>
-    (function () {
-      var openBtn = document.getElementById('mobile-menu-open');
-      var closeBtn = document.getElementById('mobile-menu-close');
-      var drawer = document.getElementById('mobile-drawer');
-      var backdrop = document.getElementById('mobile-drawer-backdrop');
+  <!-- Demo Admin Panel Drawer -->
+  <div class="modal-backdrop" id="demo-admin-backdrop" hidden></div>
+  <aside
+    class="admin-drawer"
+    id="demo-admin-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="demo-admin-title"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="admin-drawer-header">
+      <div>
+        <p class="section-eyebrow admin-eyebrow">Live demo · gemmes lokalt</p>
+        <h2 id="demo-admin-title">Ejer-panel (Skovbryn)</h2>
+      </div>
+      <button type="button" class="drawer-close" id="close-demo-admin" aria-label="Luk ejer-panel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
 
-      if (!openBtn || !closeBtn || !drawer || !backdrop) return;
+    <div class="admin-drawer-body">
+      <p class="admin-intro">
+        Prøv at opdatere næste slagtedato, åbningstider eller status på kødkasserne — ændringerne slår igennem på hele siden med det samme og gemmes i din browser (<code>localStorage</code>).
+      </p>
 
-      function openDrawer() {
-        drawer.classList.add('is-open');
-        drawer.setAttribute('aria-hidden', 'false');
-        backdrop.hidden = false;
-        requestAnimationFrame(function () {
-          backdrop.classList.add('is-visible');
-        });
-        openBtn.setAttribute('aria-expanded', 'true');
-        document.body.classList.add('menu-open');
-        closeBtn.focus();
-      }
+      <form id="demo-admin-form" class="admin-form">
+        <fieldset class="admin-fieldset">
+          <legend>Næste slagtning &amp; åbningstider</legend>
+          <div class="form-field">
+            <label for="admin-slaughter-date">Næste slagtedato</label>
+            <input type="text" id="admin-slaughter-date" name="slaughterDate" value="14. februar">
+          </div>
+          <div class="form-field">
+            <label for="admin-slaughter-status">Slagtestatus</label>
+            <select id="admin-slaughter-status" name="slaughterStatus">
+              <option value="Åben for reservation">Åben for reservation</option>
+              <option value="Få kasser tilbage">Få kasser tilbage</option>
+              <option value="Udsolgt — skriv på slagtelisten">Udsolgt — skriv på slagtelisten</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="admin-pickup-window">Afhentningsvindue</label>
+            <input type="text" id="admin-pickup-window" name="pickupWindow" value="4.–6. marts">
+          </div>
+          <div class="form-field">
+            <label for="admin-opening-hours">Åbningstider i gårdbutikken</label>
+            <input type="text" id="admin-opening-hours" name="openingHours" value="alle dage kl. 07–18">
+          </div>
+        </fieldset>
 
-      function closeDrawer(restoreFocus) {
-        drawer.classList.remove('is-open');
-        drawer.setAttribute('aria-hidden', 'true');
-        backdrop.classList.remove('is-visible');
-        openBtn.setAttribute('aria-expanded', 'false');
-        document.body.classList.remove('menu-open');
-        setTimeout(function () {
-          if (!drawer.classList.contains('is-open')) {
-            backdrop.hidden = true;
-          }
-        }, 260);
-        if (restoreFocus) {
-          openBtn.focus();
-        }
-      }
+        <fieldset class="admin-fieldset">
+          <legend>Kødkasser (pris &amp; status)</legend>
 
-      openBtn.addEventListener('click', openDrawer);
-      closeBtn.addEventListener('click', function () { closeDrawer(true); });
-      backdrop.addEventListener('click', function () { closeDrawer(false); });
+          <div class="admin-product-row">
+            <p class="admin-product-label">1/8 Græsfodret Angus</p>
+            <div class="admin-product-inputs">
+              <input type="text" id="admin-price-ottendedel" aria-label="Pris for 1/8 Græsfodret Angus" value="145 kr./kg">
+              <select id="admin-status-ottendedel" aria-label="Status for 1/8 Græsfodret Angus">
+                <option value="few">Få tilbage</option>
+                <option value="available">Kan bestilles</option>
+                <option value="soldout">Udsolgt</option>
+              </select>
+            </div>
+          </div>
 
-      drawer.querySelectorAll('a[href^="#"]').forEach(function (link) {
-        link.addEventListener('click', function () { closeDrawer(false); });
-      });
+          <div class="admin-product-row">
+            <p class="admin-product-label">1/4 Græsfodret Angus</p>
+            <div class="admin-product-inputs">
+              <input type="text" id="admin-price-kvart" aria-label="Pris for 1/4 Græsfodret Angus" value="138 kr./kg">
+              <select id="admin-status-kvart" aria-label="Status for 1/4 Græsfodret Angus">
+                <option value="available">Kan bestilles</option>
+                <option value="few">Få tilbage</option>
+                <option value="soldout">Udsolgt</option>
+              </select>
+            </div>
+          </div>
 
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && drawer.classList.contains('is-open')) {
-          closeDrawer(true);
-        }
-      });
-    })();
-  </script>
+          <div class="admin-product-row">
+            <p class="admin-product-label">Grill- &amp; Bøfpakke (10 kg)</p>
+            <div class="admin-product-inputs">
+              <input type="text" id="admin-price-grill" aria-label="Pris for Grill- og Bøfpakke" value="1.695 kr.">
+              <select id="admin-status-grill" aria-label="Status for Grill- og Bøfpakke">
+                <option value="soldout">Udsolgt</option>
+                <option value="few">Få tilbage</option>
+                <option value="available">Kan bestilles</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="admin-status-msg" id="admin-status-msg" aria-live="polite" hidden></div>
+
+        <div class="admin-actions">
+          <button type="submit" class="btn btn-primary btn-full">Gem &amp; opdatér siden</button>
+          <button type="button" class="btn btn-outline btn-full" id="reset-demo-admin">Nulstil til standard</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Fødevarestyrelsen Smiley Info Modal -->
+  <div class="modal-backdrop" id="smiley-modal-backdrop" hidden></div>
+  <div
+    class="info-modal"
+    id="smiley-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="smiley-modal-title"
+    hidden
+  >
+    <div class="info-modal-header">
+      <h2 id="smiley-modal-title">Fødevarestyrelsens kontrolrapport</h2>
+      <button type="button" class="drawer-close" id="close-smiley-modal" aria-label="Luk kontrolrapport">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="info-modal-body">
+      <div class="smiley-badge-box">
+        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="#E7EFE5" stroke="#4E6749" stroke-width="2.5"/>
+          <circle cx="17" cy="19" r="2.3" fill="#4E6749"/>
+          <circle cx="31" cy="19" r="2.3" fill="#4E6749"/>
+          <path d="M15.5 27.5c2.2 3.8 5.2 5.5 8.5 5.5s6.3-1.7 8.5-5.5" stroke="#4E6749" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <p class="smiley-title">Skovbryn Gårdbutik · Demoversion</p>
+          <p class="smiley-meta">Skovbrynvej 14, 8660 Skanderborg · CVR 00000000</p>
+        </div>
+      </div>
+      <p>
+        På en rigtig dansk gårdbutiks hjemmeside er det lovpligtigt at linke direkte til virksomhedens offentlige kontrolrapport på <strong>findsmiley.dk</strong>.
+      </p>
+      <p class="body-muted">
+        Da Skovbryn Gårdbutik er en fiktiv demonstrationsside, vises denne oversigt i stedet for et eksternt kontrolrapport-ID. Ved idriftsættelse indsættes gårdens officielle <code>findsmiley.dk</code>-link her.
+      </p>
+      <div class="info-modal-footer">
+        <a
+          href="https://www.findsmiley.dk/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline btn-sm"
+        >
+          Besøg findsmiley.dk &rarr;
+        </a>
+        <button type="button" class="btn btn-primary btn-sm" id="close-smiley-modal-btn">
+          Forstået
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

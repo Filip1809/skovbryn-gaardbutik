@@ -4,7 +4,7 @@ En realistisk, dansk demonstrationsside for den fiktive familiedrevne økologisk
 
 🔗 **Live demo:** [filip1809.github.io/skovbryn-gaardbutik](https://filip1809.github.io/skovbryn-gaardbutik/)
 
-[![Skovbryn Gårdbutik forhåndsvisning](./images/hero.jpg)](https://filip1809.github.io/skovbryn-gaardbutik/)
+[![Skovbryn Gårdbutik forhåndsvisning](./images/og-preview.jpg)](https://filip1809.github.io/skovbryn-gaardbutik/)
 
 Bygget fra bunden med ren HTML, CSS og vanilla JavaScript uden frameworks, npm eller build-step, klar til direkte hosting på **GitHub Pages**.
 
